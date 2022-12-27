@@ -1,2 +1,71 @@
-lazy val root = project.in(file("."))
+lazy val dependencies = new {
+  object Version {
+    val helenus = "0.6.0"
 
+    val scala213 = "2.13.10"
+
+    val cassandraUnit = "4.3.1.0"
+    val dseJavaDriver = "4.15.0"
+
+    val akka    = "2.6.19" // 2.7 changed to business license
+    val alpakka = "4.0.0" // 5.x changed to business license
+  }
+
+  // 'core' dependencies
+  val cassandraUnit = "org.cassandraunit" % "cassandra-unit"   % Version.cassandraUnit
+  val dseJavaDriver = "com.datastax.oss"  % "java-driver-core" % Version.dseJavaDriver
+
+  // 'akka' dependencies
+  val alpakka     = "com.lightbend.akka" %% "akka-stream-alpakka-cassandra" % Version.alpakka
+  val akkaTestKit = "com.typesafe.akka"  %% "akka-testkit"                  % Version.akka
+}
+
+lazy val basicSettings = Seq(
+  organization := "net.nmoncho",
+  description := "Helenus is collection of Scala utilities for Apache Cassandra",
+  scalaVersion := dependencies.Version.scala213,
+  startYear := Some(2021),
+  homepage := Some(url("https://github.com/nMoncho/helenus")),
+  licenses := Seq("MIT License" -> new URL("http://opensource.org/licenses/MIT")),
+  headerLicense := Some(HeaderLicense.MIT("2021", "the original author or authors")),
+  developers := List(
+    Developer(
+      "nMoncho",
+      "Gustavo De Micheli",
+      "gustavo.demicheli@gmail.com",
+      url("https://github.com/nMoncho")
+    )
+  ),
+  scalacOptions := Opts.compile.encoding("UTF-8") :+
+    Opts.compile.deprecation :+
+    Opts.compile.unchecked :+
+    "-feature" :+
+    "-Xlog-implicits",
+  publish / skip := true
+)
+
+lazy val root = project
+  .in(file("."))
+  .settings(basicSettings)
+  .aggregate(wiki)
+
+lazy val wiki = project
+  .in(file("helenus-wiki"))
+  .enablePlugins(MdocPlugin)
+  .settings(basicSettings)
+  .settings(
+    mdocVariables := Map(
+      "VERSION" -> dependencies.Version.helenus
+    ),
+    mdocIn := file("wiki"),
+    mdocOut := file("."),
+    libraryDependencies ++= Seq(
+      dependencies.dseJavaDriver,
+      dependencies.cassandraUnit
+    )
+  )
+
+addCommandAlias(
+  "styleFix",
+  "; scalafmtSbt; scalafmtAll; headerCreateAll"
+)

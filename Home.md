@@ -1,1 +1,18 @@
-Welcome to the helenus wiki!
+# Helenus
+
+![main status](https://github.com/nMoncho/helenus/actions/workflows/main.yaml/badge.svg)
+[![Maven Central 2.13](https://maven-badges.herokuapp.com/maven-central/net.nmoncho/helenus-core_2.13/badge.svg)](https://maven-badges.herokuapp.com/maven-central/net.nmoncho/helenus-core_2.13)
+
+Helenus is collection of Scala utilities for Apache Cassandra. Its goal is to
+make interacting with Cassandra easier, in a type-safe manner, while trying to
+avoid introducing a complex API.
+
+**Note**: The API is still experimental, and will probably stabilize in `v1.0.0`.
+
+## Installation
+
+Include the library into you project definition:
+
+```scala
+libraryDependencies += "net.nmoncho" %% "helenus-core" % "0.6.0"
+```
