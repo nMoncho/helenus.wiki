@@ -15,6 +15,9 @@ Include the library into you project definition:
 libraryDependencies += "net.nmoncho" %% "helenus-core" % "0.6.0"
 ```
 
+## Queries and Statements
+To learn how to query with Helenus, see [Queries and Statements](Queries-and-Statements).
+
 ## Codecs
 For documentation on [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html), see [Codecs](Codecs).
 
