@@ -51,4 +51,18 @@ object WikiHelper {
     EmbeddedCassandraServerHelper.getSession
   }
 
+  /** Executes a DDL statement until success.
+    *
+    * This is a workaround for the exception `DriverTimeoutException: Query timed out after PT2S`
+    */
+  def executeDDL(ddl: String): Unit = try {
+    cqlSession.execute(ddl)
+  } catch {
+    case _: Throwable =>
+      Thread.sleep(50)
+      executeDDL(ddl)
+  }
+
+  def execute(dml: String): Unit =
+    cqlSession.execute(dml)
 }

@@ -11,6 +11,9 @@ lazy val dependencies = new {
     val alpakka = "4.0.0" // 5.x changed to business license
   }
 
+  val helenus     = "net.nmoncho" %% "helenus-core" % Version.helenus
+  val helenusAkka = "net.nmoncho" %% "helenus-akka" % Version.helenus
+
   // 'core' dependencies
   val cassandraUnit = "org.cassandraunit" % "cassandra-unit"   % Version.cassandraUnit
   val dseJavaDriver = "com.datastax.oss"  % "java-driver-core" % Version.dseJavaDriver
@@ -61,7 +64,10 @@ lazy val wiki = project
     mdocOut := file("."),
     libraryDependencies ++= Seq(
       dependencies.dseJavaDriver,
-      dependencies.cassandraUnit
+      dependencies.cassandraUnit,
+      dependencies.alpakka,
+      dependencies.helenus,
+      dependencies.helenusAkka
     )
   )
 
