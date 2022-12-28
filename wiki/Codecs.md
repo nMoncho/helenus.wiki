@@ -1,0 +1,144 @@
+Cassandra [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html) defines how CQL types are mapped to Java types. 
+Helenus offers implementations for Scala types without any kind of conversion, such as boxing.
+
+```scala mdoc:invisible
+import com.datastax.oss.driver.api.core.CqlSession
+import com.datastax.oss.driver.api.core.`type`.codec.TypeCodec
+import net.nmoncho.helenus.docs.WikiHelper
+
+val cqlSession: CqlSession = WikiHelper.cqlSession
+
+WikiHelper.executeDDL(
+    """CREATE TYPE address(
+        |  street      TEXT,
+        |  number      INT,
+        |  addition    TEXT
+        |)""".stripMargin
+)
+```
+
+## Usage
+These `TypeCodec` implementations are meant to be used as transparently as possible. In order to make them available, just import:
+
+```scala mdoc
+import net.nmoncho.helenus._
+```
+
+This will make them implicitly available. Please make any new `TypeCodec` implicit, so it can be
+picked up by Helenus.
+
+## Supported Codecs
+
+Helenus supports the following types:
+
+- [Java Types](#java-types-and-dse-types): `String`, `UUID`, `Instant`, `LocalDate`, `LocalTime`, `InetAddress`.
+- [`AnyVal`](#anyval-types) types: `Boolean`, `Byte`, `Double`, `Float`, `Int`, `Long`, `Short`.
+  - This means, if used properly, no more boxing.
+- [Collections](#collections): `Seq`, `List`, `Vector`, `Map`, `Set`, `SortedMap`, `SortedSet`
+- [Tuples](#tuples): Encoded as regular Cassandra tuples
+- [Enumerations](#enumerations): Can be encoded by name or by order.
+- [User Defined Types](#user-defined-types-udts): Encoded as regular Cassandra UDTs
+- [DSE Types](#java-types-and-dse-types): `Point`, `LineString`, `Polygon`, and `DateRange`.
+- Others: `Option`, and `Either` (encoded as a tuple).
+
+
+### Java Types and DSE Types
+We leverage the codecs defined in [TypeCodecs](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodecs.html), and in [DseTypeCodecs](https://docs.datastax.com/en/drivers/java/latest/com/datastax/dse/driver/api/core/type/codec/DseTypeCodecs.html).
+
+### `AnyVal` Types
+We implement codecs for each one of these types to avoid boxing, and ensure performance.
+
+### Collections
+We implement codecs for collection types to avoid conversions (e.g like the conversions available in `scala.jdk.CollectionConverters`)
+
+### Tuples
+Helenus allows you to work natively with Scala tuples. These are mapped one-to-one to Casandra [Tuple type](https://docs.datastax.com/en/cql-oss/3.3/cql/cql_reference/tupleType.html). There
+is no need for defining or using [TupleType](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/TupleType.html) or [TupleValue](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/data/TupleValue.html).
+
+As long as the necessary `import` is used, `TypeCodec`s for tuples are implicitly derived with [Shapeless](https://github.com/milessabin/shapeless).
+
+### Enumerations
+[Enumerations](https://www.scala-lang.org/api/2.13.x/scala/Enumeration.html) can be encoded either by name, or by order, mapping the enumeration to a column of type `TEXT`, or `INT` respectively.
+
+Mark your enumeration either with the `NominalEncoded` or the `OrdinalEncoded` annotation:
+
+```scala mdoc
+import net.nmoncho.helenus.api.{ NominalEncoded, OrdinalEncoded }
+
+@NominalEncoded
+object Fingers extends Enumeration {
+ type Finger = Value
+
+ val Thumb, Index, Middle, Ring, Little = Value
+}
+
+@OrdinalEncoded
+object Planets extends Enumeration {
+ type Planet = Value
+
+ val Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune = Value
+}
+
+val fingerCodec: TypeCodec[Fingers.Finger] = Codec[Fingers.Finger]
+val planetCodec: TypeCodec[Planets.Planet] = Codec[Planets.Planet]
+```
+
+#### Enumerations without extending `Enumeration`
+We can use a `sealed trait` or a `sealed abstract class` as an idiom to define an enumeration.
+We can define a `TypeCodec` for them with a [MappingCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/MappingCodec.html):
+
+```scala mdoc
+sealed abstract class Room(val name: String)
+object Room {
+    case object LivingRoom extends Room("living-room")
+    case object Bathroom extends Room("bathroom")
+    case object Bedroom extends Room("bedroom")
+
+    def apply(str: String): Room = str match {
+        case "living-room" => LivingRoom
+        case "bathroom" => Bathroom
+        case "bedroom" => Bedroom
+    }
+
+    implicit val roomCodec: TypeCodec[Room] =
+        Codec.mappingCodec[String, Room](Room.apply, _.name)
+}
+```
+
+### User Defined Types (UDTs)
+Cassandra [UDTs](https://docs.datastax.com/en/cql-oss/3.3/cql/cql_reference/cqlRefUDType.html) can
+be mapped to _case classes_. By tagging a case class with the `Udt` annotation, and by
+using the `udtOf` we can derive a `TypeCodec`:
+
+```scala mdoc
+import net.nmoncho.helenus.api.Udt
+
+@Udt
+case class Address(street: String, number: Int, addition: String)
+
+implicit val addressCodec: TypeCodec[Address] = Codec.udtOf[Address]
+```
+
+When using `udtOf` it's important to respect the same component order as the one used in
+the CQL type. For the previous example, this would be a valid definition:
+
+```cql
+CREATE TYPE address(
+    street      TEXT,
+    number      INT,
+    addition    TEXT
+);
+```
+
+If you cannot respect this restriction, please use `udtFrom`:
+
+```scala mdoc
+@Udt(keyspace = "helenus_wiki", name = "address")
+case class Addr(street: String, addition: String, number: Int)
+
+implicit val addrCodec: TypeCodec[Addr] = Codec.udtFrom[Addr](cqlSession)
+```
+
+Notice that this method requires a [CqlSession](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html) that will be used to find how
+the fields should be mapped. Also, when tagging the case class, we specify in which
+_keyspace_ is defined, and with what _name_.

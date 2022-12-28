@@ -15,5 +15,8 @@ Include the library into you project definition:
 libraryDependencies += "net.nmoncho" %% "helenus-core" % "@VERSION@"
 ```
 
+## Codecs
+For documentation on [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html), see [Codecs](Codecs).
+
 ## Akka
 For Akka Streams integration, see [Akka](Akka).
