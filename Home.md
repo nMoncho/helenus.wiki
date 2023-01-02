@@ -18,6 +18,10 @@ libraryDependencies += "net.nmoncho" %% "helenus-core" % "0.6.0"
 ## Queries and Statements
 To learn how to query with Helenus, see [Queries and Statements](Queries-and-Statements).
 
+## Queries and Statements (Async)
+To learn how to query with Helenus, using an asynchronous API, see 
+[Queries and Statements (Async)](Queries-and-Statements-(Async)).
+
 ## Codecs
 For documentation on [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html), see [Codecs](Codecs).
 
