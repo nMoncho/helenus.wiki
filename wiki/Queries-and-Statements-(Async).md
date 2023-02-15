@@ -54,7 +54,7 @@ result implicit:
 ```scala mdoc:silent
 import net.nmoncho.helenus._
 
-implicit val session: CqlSessionExtension = cqlSession.toScala
+implicit val session: CqlSession = cqlSession
 ```
 
 ## Queries
