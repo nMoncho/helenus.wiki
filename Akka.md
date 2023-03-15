@@ -6,7 +6,7 @@ Helenus integrates with [Akka](https://akka.io/) through [Alpakka](https://doc.a
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-akka" % "0.6.0"
+libraryDependencies += "net.nmoncho" %% "helenus-akka" % "0.8.0"
 ```
 
 
@@ -16,6 +16,8 @@ The integration with Alpakka tries to be as seamless as possible. Marking a `Cas
 ```scala
 implicit val system: ActorSystem = ActorSystem()
 val sessionSettings = CassandraSessionSettings()
+
+import system.dispatcher
 
 implicit val cassandraSession: CassandraSession =
     CassandraSessionRegistry.get(system).sessionFor(sessionSettings)
@@ -30,15 +32,15 @@ With Helenus we can leverage any defined `RowMapper` to adapt a `Source[Row]` to
 ```scala
 import net.nmoncho.helenus._
 import net.nmoncho.helenus.api.RowMapper
+import net.nmoncho.helenus.api.cql.Adapter
 import net.nmoncho.helenus.akka._
 
 case class Person(id: Int, name: String, city: String)
 
 implicit val rowMapper: RowMapper[Person] = RowMapper[Person]
 
-val peopleQuery = "SELECT * FROM akka_people WHERE id = ?".toCQL
-        .prepare[Int]
-        .as[Person]
+val peopleQuery = "SELECT * FROM akka_people WHERE id = ?".toAsyncCQL
+        .map(_.prepare[Int].as[Person])
 
 val helenusSource: Source[Person, NotUsed] = peopleQuery.asReadSource(1)
 ```
@@ -57,7 +59,7 @@ This last method isn't the only integration point with Alpakka. `CassandraSource
 import _root_.akka.stream.alpakka.cassandra.scaladsl.CassandraSource
 
 val alpakkaSource: Source[Person, NotUsed] =
-    CassandraSource(peopleQuery(1)).map(rowMapper.apply)
+    CassandraSource.fromFuture(peopleQuery.map(query => query(1))).map(rowMapper.apply)
 ```
 
 We arrive at the same `Source[Person, NotUsed]`. Executing these queries is performed as usual:
@@ -75,9 +77,11 @@ We can use the same facilities when inserting, or updating, to Cassandra. Unlike
 offers both `Sink` and `Flow` for this purpose.
 
 ```scala
-val sink: Sink[(Int, String, String), Future[Done]] =
-    "INSERT INTO akka_people(id, name, city) VALUES (?, ?, ?)".toCQL
-        .prepare[Int, String, String]
+implicit val personAdapter = Adapter[Person]
+
+val sink: Sink[Person, Future[Done]] =
+    "INSERT INTO akka_people(id, name, city) VALUES (?, ?, ?)".toAsyncCQL
+        .map(_.prepare[Int, String, String].from[Person])
         .asWriteSink(CassandraWriteSettings.defaults)
 
 val people: Source[Person, NotUsed] = Source(List(
@@ -86,10 +90,7 @@ val people: Source[Person, NotUsed] = Source(List(
   Person(6, "Maria", "Madrid")
 ))
 
-val insert = people
-    .map(Person.unapply)
-    .collect { case Some(value) => value }
-    .runWith(sink)
+val insert = people.runWith(sink)
 ```
 
 

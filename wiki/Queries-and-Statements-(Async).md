@@ -66,7 +66,7 @@ val hotelsByName = "SELECT * FROM hotels_async WHERE name = ?".toCQL.prepareAsyn
 val result = for {
   query <- hotelsByName
   resultSet <- query.executeAsync("Rotterdam Marriott")
-} yield resultSet.currPage.nextOption
+} yield resultSet.currPage.nextOption()
 ```
 
 Let's take this step by step:
@@ -95,7 +95,7 @@ val iterator = for {
   resultSet <- query.executeAsync("Rotterdam Marriott")
 } yield resultSet.iter(5.second)
 
-iterator.map(_.nextOption)
+iterator.map(_.nextOption())
 ```
 
 In this example, `iterator` will work like a synchronous iterator, fetching the next
