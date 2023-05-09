@@ -19,14 +19,14 @@ Helenus defines several extension methods to create queries:
 
 ```scala
 val hotelsByName = "SELECT * FROM hotels WHERE name = ?".toCQL.prepare[String]
-// hotelsByName: ScalaPreparedStatement[String, Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement@a833b7a
+// hotelsByName: internal.cql.ScalaPreparedStatement1[String, Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@269bf3a4
 
 val resultSet = hotelsByName("Rotterdam Marriott").execute()
-// resultSet: ResultSet = com.datastax.oss.driver.internal.core.cql.SinglePageResultSet@63efa9a3
+// resultSet: ResultSet = com.datastax.oss.driver.internal.core.cql.SinglePageResultSet@70f574e3
 
 val result = resultSet.nextOption
 // result: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@5e1186ba
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@1ed6876f
 // )
 ```
 
@@ -48,11 +48,11 @@ There is a short-hand syntax for executing a query:
 
 ```scala
 val shortHandRs = hotelsByName.execute("Rotterdam Marriott")
-// shortHandRs: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@404d0286
+// shortHandRs: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@83b77f9
 
 val shortHandResult = shortHandRs.nextOption
 // shortHandResult: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@b41cc8e
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@32df23a1
 // )
 ```
 
@@ -77,7 +77,7 @@ val countryHotel =
     "SELECT country FROM hotels WHERE name = ?".toCQL
         .prepare[String]
         .as[String]
-// countryHotel: ScalaPreparedStatement[String, String] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement@5ace88b3
+// countryHotel: internal.cql.ScalaPreparedStatement1[String, String] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@3b103f36
 
 countryHotel.execute("Rotterdam Marriott").nextOption
 // res3: Option[String] = Some(value = "NL")
@@ -91,7 +91,7 @@ val countryAndCapacityHotel =
     "SELECT country, capacity FROM hotels WHERE name = ?".toCQL
         .prepare[String]
         .as[(String, Int)]
-// countryAndCapacityHotel: ScalaPreparedStatement[String, (String, Int)] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement@5bc11616
+// countryAndCapacityHotel: internal.cql.ScalaPreparedStatement1[String, (String, Int)] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@562546af
 
 countryAndCapacityHotel.execute("Rotterdam Marriott").nextOption
 // res4: Option[(String, Int)] = Some(value = ("NL", 1000))
@@ -105,11 +105,11 @@ then use the `as` method like seen before:
 case class Hotel(name: String, country: String, capacity: Int, occupancy: Int)
 
 implicit val hotelRowMapper: RowMapper[Hotel] = RowMapper[Hotel]
-// hotelRowMapper: RowMapper[Hotel] = net.nmoncho.helenus.internal.CaseClassRowMapperDerivation$$anonfun$net$nmoncho$helenus$internal$CaseClassRowMapperDerivation$$$nestedInanonfun$genericCCRowMapperBuilder$1$1@7610f18e
+// hotelRowMapper: RowMapper[Hotel] = net.nmoncho.helenus.internal.CaseClassRowMapperDerivation$$anonfun$net$nmoncho$helenus$internal$CaseClassRowMapperDerivation$$$nestedInanonfun$genericCCRowMapperBuilder$1$1@4efb9e19
 
 hotelsByName.as[Hotel]
     .execute("Rotterdam Marriott")
-    .nextOption
+    .nextOption()
 // res5: Option[Hotel] = Some(
 //   value = Hotel(
 //     name = "Rotterdam Marriott",

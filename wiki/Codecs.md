@@ -107,17 +107,22 @@ object Room {
 
 ### User Defined Types (UDTs)
 Cassandra [UDTs](https://docs.datastax.com/en/cql-oss/3.3/cql/cql_reference/cqlRefUDType.html) can
-be mapped to _case classes_. By tagging a case class with the `Udt` annotation, and by
-using the `udtOf` we can derive a `TypeCodec`:
+be mapped to _case classes_. By using the `udtOf` we can derive a `TypeCodec`:
 
 ```scala mdoc
-import net.nmoncho.helenus.api.Udt
-
-@Udt
 case class Address(street: String, number: Int, addition: String)
 
-implicit val addressCodec: TypeCodec[Address] = Codec.udtOf[Address]
+implicit val addressCodec: TypeCodec[Address] = Codec.udtOf[Address]()
 ```
+
+This method takes three optional parameters:
+
+- `keyspace`: In which keyspace is the CQL type defined. If left blank, the session's keyspace will be used.
+- `name`: CQL Type's Name. If left blank, the `case class` SimpleClassName will be used (considering the column mapper)
+- `frozen`: Where the CQL type is frozen or not. This is `true` by default.
+
+
+#### UDT Field Order
 
 When using `udtOf` it's important to respect the same component order as the one used in
 the CQL type. For the previous example, this would be a valid definition:
@@ -133,12 +138,17 @@ CREATE TYPE address(
 If you cannot respect this restriction, please use `udtFrom`:
 
 ```scala mdoc
-@Udt(keyspace = "helenus_wiki", name = "address")
 case class Addr(street: String, addition: String, number: Int)
 
-implicit val addrCodec: TypeCodec[Addr] = Codec.udtFrom[Addr](cqlSession)
+implicit val addrCodec: TypeCodec[Addr] = Codec.udtFrom[Addr](session = cqlSession, name = "address")
 ```
 
 Notice that this method requires a [CqlSession](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html) that will be used to find how
 the fields should be mapped. Also, when tagging the case class, we specify in which
 _keyspace_ is defined, and with what _name_.
+
+This method takes three optional parameters:
+
+- `keyspace`: In which keyspace is the CQL type defined. If left blank, the session's keyspace will be used.
+- `name`: CQL Type's Name. If left blank, the `case class` SimpleClassName will be used (considering the column mapper)
+- `frozen`: Where the CQL type is frozen or not. This is `true` by default.

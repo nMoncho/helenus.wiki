@@ -1,12 +1,19 @@
 Helenus integrates with [Akka](https://akka.io/) through [Alpakka](https://doc.akka.io/docs/alpakka/current/index.html).
 
-**Note**: We only provide integration against Scala 2.13. Due to Akka's license change, and accordingly Alpakka's, Helenus only offers support for Akka `v2.6.20` and Alpakka `v4.0.0`. The latter is only available for the aforementioned Scala version.
+**Note**: We only provide integration against Scala 2.13, due to the Alpakka's latest Apache License release.
 
-## Installation
+## Installation - Apache 2 License
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-akka" % "0.8.0"
+libraryDependencies += "net.nmoncho" %% "helenus-akka" % "0.9.0"
+```
+
+## Installation - Business Source License
+Include the library into you project definition:
+
+```scala
+libraryDependencies += "net.nmoncho" %% "helenus-akka-busl" % "0.9.0"
 ```
 
 
@@ -40,7 +47,7 @@ case class Person(id: Int, name: String, city: String)
 implicit val rowMapper: RowMapper[Person] = RowMapper[Person]
 
 val peopleQuery = "SELECT * FROM akka_people WHERE id = ?".toAsyncCQL
-        .map(_.prepare[Int].as[Person])
+        .prepare[Int].as[Person]
 
 val helenusSource: Source[Person, NotUsed] = peopleQuery.asReadSource(1)
 ```
@@ -81,7 +88,8 @@ implicit val personAdapter = Adapter[Person]
 
 val sink: Sink[Person, Future[Done]] =
     "INSERT INTO akka_people(id, name, city) VALUES (?, ?, ?)".toAsyncCQL
-        .map(_.prepare[Int, String, String].from[Person])
+        .prepare[Int, String, String]
+        .from[Person]
         .asWriteSink(CassandraWriteSettings.defaults)
 
 val people: Source[Person, NotUsed] = Source(List(

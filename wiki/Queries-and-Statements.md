@@ -133,5 +133,5 @@ implicit val hotelRowMapper: RowMapper[Hotel] = RowMapper[Hotel]
 
 hotelsByName.as[Hotel]
     .execute("Rotterdam Marriott")
-    .nextOption
+    .nextOption()
 ```
