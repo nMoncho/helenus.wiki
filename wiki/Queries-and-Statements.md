@@ -60,7 +60,7 @@ val hotelsByName = "SELECT * FROM hotels WHERE name = ?".toCQL.prepare[String]
 
 val resultSet = hotelsByName("Rotterdam Marriott").execute()
 
-val result = resultSet.nextOption
+val result = resultSet.nextOption()
 ```
 
 Let's take this step by step:
@@ -82,7 +82,7 @@ There is a short-hand syntax for executing a query:
 ```scala mdoc
 val shortHandRs = hotelsByName.execute("Rotterdam Marriott")
 
-val shortHandResult = shortHandRs.nextOption
+val shortHandResult = shortHandRs.nextOption()
 ```
 
 There are alternatives to execute these queries asynchronously, with `executeAsync`, and reactively, with `executeReactive`.
@@ -107,7 +107,7 @@ val countryHotel =
         .prepare[String]
         .as[String]
 
-countryHotel.execute("Rotterdam Marriott").nextOption
+countryHotel.execute("Rotterdam Marriott").nextOption()
 ```
 
 ### Tuples
@@ -119,7 +119,7 @@ val countryAndCapacityHotel =
         .prepare[String]
         .as[(String, Int)]
 
-countryAndCapacityHotel.execute("Rotterdam Marriott").nextOption
+countryAndCapacityHotel.execute("Rotterdam Marriott").nextOption()
 ```
 
 ### Case Classes
