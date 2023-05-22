@@ -34,7 +34,7 @@ Helenus supports the following types:
 - [Java Types](#java-types-and-dse-types): `String`, `UUID`, `Instant`, `LocalDate`, `LocalTime`, `InetAddress`.
 - [`AnyVal`](#anyval-types) types: `Boolean`, `Byte`, `Double`, `Float`, `Int`, `Long`, `Short`.
   - This means, if used properly, no more boxing.
-- [Collections](#collections): `Seq`, `List`, `Vector`, `Map`, `Set`, `SortedMap`, `SortedSet`
+- [Collections](#collections): `Seq`, `List`, `Vector`, `Map`, `Set`, `SortedMap`, `SortedSet`. There are also some _mutable_ alternatives.
 - [Tuples](#tuples): Encoded as regular Cassandra tuples
 - [Enumerations](#enumerations): Can be encoded by name or by order.
 - [User Defined Types](#user-defined-types-udts): Encoded as regular Cassandra UDTs
@@ -50,6 +50,38 @@ We implement codecs for each one of these types to avoid boxing, and ensure perf
 
 ### Collections
 We implement codecs for collection types to avoid conversions (e.g like the conversions available in `scala.jdk.CollectionConverters`)
+
+#### Where is the `TypeCodec` for _X_ Collection?
+We don't provide `TypeCodec`s for all collections, just for some traits and some implementations.
+If you need support for another collection, you can extend one of the three abstract classes: `AbstractSeqCodec`, `AbstractSetCodec`, or `AbstractMapCodec`.
+
+For example, say you'd like to `ArraySeq`, you could implement it by doing:
+
+```scala mdoc:invisible
+import net.nmoncho.helenus.internal.codec.collection._
+import com.datastax.oss.driver.api.core.`type`.codec.TypeCodec
+import com.datastax.oss.driver.api.core.`type`.reflect.GenericType
+import com.datastax.oss.driver.api.core.`type`.reflect.GenericTypeParameter
+import com.datastax.oss.driver.shaded.guava.common.reflect.TypeToken
+```
+```scala mdoc:silent
+class IndexedSeqCodec[T](inner: TypeCodec[T], frozen: Boolean)
+    extends AbstractSeqCodec[T, IndexedSeq](inner, frozen) {
+
+    override val getJavaType: GenericType[IndexedSeq[T]] =
+        GenericType
+        .of(new TypeToken[IndexedSeq[T]]() {}.getType)
+        .where(new GenericTypeParameter[T] {}, inner.getJavaType.wrap())
+        .asInstanceOf[GenericType[IndexedSeq[T]]]
+
+    override def toString: String = s"IndexedSeqCodec[${inner.getCqlType.toString}]"
+}
+
+implicit def indexedSeqOf[T](implicit inner: TypeCodec[T]): TypeCodec[IndexedSeq[T]] =
+    new IndexedSeqCodec(inner, frozen = true)
+```
+
+Please remember create an implicit instance so Helenus can pick up on it.
 
 ### Tuples
 Helenus allows you to work natively with Scala tuples. These are mapped one-to-one to Casandra [Tuple type](https://docs.datastax.com/en/cql-oss/3.3/cql/cql_reference/tupleType.html). There
