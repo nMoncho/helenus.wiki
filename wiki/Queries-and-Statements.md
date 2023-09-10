@@ -43,8 +43,7 @@ WikiHelper.execute(
 ```
 
 ## Usage
-First we need to convert a [CqlSession](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html) using the `toScala` method, and mark the
-result implicit:
+First we need to mark a [CqlSession](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html) implicit:
 
 ```scala mdoc:silent
 import net.nmoncho.helenus._
@@ -92,7 +91,7 @@ Defining and executing queries is one part of the story. The other is mapping qu
 results to Scala types. With Helenus, there are three ways to extract these results:
 
 - Simple types: When we want to query only one column.
-- Tuples: When we want to query multiple columns, but we want to create a specialized
+- Tuples: When we want to query multiple columns, but we don't want to create a specialized
   record for this (ie. `case class`).
 - Case Class: When we want to query multiple columns, and we have a specialized record.
 

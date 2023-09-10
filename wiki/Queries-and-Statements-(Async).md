@@ -48,8 +48,7 @@ WikiHelper.execute(
 ```
 
 ## Usage
-First we need to convert a [CqlSession](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html) using the `toScala` method, and mark the
-result implicit:
+First we need to mark a [CqlSession](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html) implicit:
 
 ```scala mdoc:silent
 import net.nmoncho.helenus._

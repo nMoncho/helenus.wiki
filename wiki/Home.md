@@ -16,14 +16,23 @@ libraryDependencies += "net.nmoncho" %% "helenus-core" % "@VERSION@"
 ```
 
 ## Queries and Statements
-To learn how to query with Helenus, see [Queries and Statements](Queries-and-Statements).
 
-## Queries and Statements (Async)
-To learn how to query with Helenus, using an asynchronous API, see 
-[Queries and Statements (Async)](Queries-and-Statements-(Async)).
+Helenus allows users to defined queries and statements in two ways:
+as functions, or as interpolated queries.
+
+### Queries and Statements, as Functions
+To learn how to query with Helenus, see [Queries and Statements](Queries-and-Statements).
+And for using the asynchronous API, see [Queries and Statements (Async)](Queries-and-Statements-(Async)).
+
+### Queries and Statements, as Interpolated Queries
+To learn how to query with Helenus, see [Queries and Statements](Queries-and-Statements-Interpolated).
+And for using the asynchronous API, see [Queries and Statements (Async)](Queries-and-Statements-Interpolated-(Async)).
 
 ## Codecs
 For documentation on [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html), see [Codecs](Codecs).
 
 ## Akka
 For Akka Streams integration, see [Akka](Akka).
+
+## Pekko
+For Pekko Streams integration, see [Pekko](Pekko).

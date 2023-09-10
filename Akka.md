@@ -6,14 +6,14 @@ Helenus integrates with [Akka](https://akka.io/) through [Alpakka](https://doc.a
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-akka" % "0.10.0"
+libraryDependencies += "net.nmoncho" %% "helenus-akka" % "0.12.0"
 ```
 
 ## Installation - Business Source License
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-akka-busl" % "0.10.0"
+libraryDependencies += "net.nmoncho" %% "helenus-akka-busl" % "0.12.0"
 ```
 
 

@@ -59,7 +59,48 @@ implicit def indexedSeqOf[T](implicit inner: TypeCodec[T]): TypeCodec[IndexedSeq
     new IndexedSeqCodec(inner, frozen = true)
 ```
 
-Please remember create an implicit instance so Helenus can pick up on it.
+Please remember to create an implicit instance so Helenus can pick up on it.
+
+##### And What About _Mutable_ Collections?
+
+Just like immutable collections, Helenus provides `TypeCodec`s for some implementations,
+like `Buffer`, or `mutable.IndexedSeq`. If you need support for another collection, you
+can implement one yourself, it's pretty easy and straightforward.
+
+Let's take `Buffer` as an example:
+
+```scala
+import scala.collection.mutable
+
+class BufferCodec[T](inner: TypeCodec[T], frozen: Boolean)
+    extends AbstractSeqCodec[T, mutable.Buffer](inner, frozen) {
+
+    override val getJavaType: GenericType[mutable.Buffer[T]] =
+        GenericType
+        .of(new TypeToken[mutable.Buffer[T]]() {}.getType)
+        .where(new GenericTypeParameter[T] {}, inner.getJavaType.wrap())
+        .asInstanceOf[GenericType[mutable.Buffer[T]]]
+
+}
+```
+
+1. Create a class for the collection you want a `TypeCodec` for. This 
+   class must take as parameter:
+   1. The `TypeCodec` of its elements
+   2. Whether this codec is used on a Frozen Collection
+2. Extend one of the Collection `TypeCodec`. In this case we're using
+   `AbstractSeqCodec`. Notice we have use `T` (ie. the collection element
+   type), and `mutablecoll.Buffer` as type parameters. This will let the parent
+   class know what's the expected collection type.
+3. Override `getJavaType`, which should return a `GenericType` of the expected
+   collection type, in this case `Buffer[T]`. A `GenericType` can be created as
+   follows
+   1. Use the `GenericType.of` method, while supplying a `TypeToken` of the
+      expected collection type.
+   2. Use the `where` method to specify any type parameters the collection will
+      use. `Buffer` in this case only uses one type parameter, whereas `Map` would
+      call `where` twice, one for the key type parameter and another for the value.
+
 
 ### Tuples
 Helenus allows you to work natively with Scala tuples. These are mapped one-to-one to Casandra [Tuple type](https://docs.datastax.com/en/cql-oss/3.3/cql/cql_reference/tupleType.html). There

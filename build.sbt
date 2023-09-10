@@ -1,6 +1,6 @@
 lazy val dependencies = new {
   object Version {
-    val helenus = "0.10.0"
+    val helenus = "0.12.0"
 
     val scala213 = "2.13.10"
 
@@ -9,10 +9,14 @@ lazy val dependencies = new {
 
     val akka    = "2.6.19" // 2.7 changed to business license
     val alpakka = "4.0.0" // 5.x changed to business license
+
+    val pekkoConnector = "1.0.0"
+    val pekkoTestKit   = "1.0.1"
   }
 
   val helenus     = "net.nmoncho" %% "helenus-core" % Version.helenus
   val helenusAkka = "net.nmoncho" %% "helenus-akka" % Version.helenus
+  val helenusPekko = "net.nmoncho" %% "helenus-pekko" % Version.helenus
 
   // 'core' dependencies
   val cassandraUnit = "org.cassandraunit" % "cassandra-unit"   % Version.cassandraUnit
@@ -21,6 +25,10 @@ lazy val dependencies = new {
   // 'akka' dependencies
   val alpakka     = "com.lightbend.akka" %% "akka-stream-alpakka-cassandra" % Version.alpakka
   val akkaTestKit = "com.typesafe.akka"  %% "akka-testkit"                  % Version.akka
+
+  // 'pekko' dependencies
+  val pekkoConnector = "org.apache.pekko" %% "pekko-connectors-cassandra" % Version.pekkoConnector
+  val pekkoTestKit   = "org.apache.pekko" %% "pekko-testkit"              % Version.pekkoTestKit
 }
 
 lazy val basicSettings = Seq(
@@ -66,8 +74,10 @@ lazy val wiki = project
       dependencies.dseJavaDriver,
       dependencies.cassandraUnit,
       dependencies.alpakka,
+      dependencies.pekkoConnector,
       dependencies.helenus,
-      dependencies.helenusAkka
+      dependencies.helenusAkka,
+      dependencies.helenusPekko
     )
   )
 
