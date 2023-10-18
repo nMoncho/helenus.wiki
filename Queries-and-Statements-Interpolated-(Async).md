@@ -21,19 +21,19 @@ Helenus defines several extension methods to create queries:
 ```scala
 val hotel = "Rotterdam Marriott"
 // hotel: String = "Rotterdam Marriott"
-val hotelsByName = asyncCql"SELECT * FROM hotels_async WHERE name = $hotel"
-// hotelsByName: concurrent.Future[api.cql.ScalaPreparedStatement.ScalaBoundStatement[Row]] = Future(Success(com.datastax.oss.driver.internal.core.cql.DefaultBoundStatement@2bc0540b))
+val hotelsByName = cqlAsync"SELECT * FROM hotels_async WHERE name = $hotel"
+// hotelsByName: concurrent.Future[api.cql.WrappedBoundStatement[Row]] = Future(Success(net.nmoncho.helenus.api.cql.WrappedBoundStatement@6bd718cc))
 
 val result = for {
   query <- hotelsByName
   resultSet <- query.executeAsync()
 } yield resultSet.currPage.nextOption()
-// result: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@5b945075)))
+// result: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@158dd288)))
 ```
 
 Let's take this step by step:
 - Queries are defined as String literals with a CQL syntax.
-- Then by using `asyncCql` we interpolate values into the defined query, and prepare it asynchronously.
+- Then by using `cqlAsync` we interpolate values into the defined query, and prepare it asynchronously.
 - When a query is prepared, we can execute it whenever we see fit. In our _async_ API we
   can use `executeAsync` (or mix-and-match `prepare` with `executeAsync`, and `prepareAsync` with `execute`).
 - Finally, we also have extension methods on [MappedAsyncPagingIterable](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/MappedAsyncPagingIterable.html) to extract `Row` from them.
@@ -54,7 +54,7 @@ val iterator = for {
 // iterator: concurrent.Future[Iterator[Row]] = Future(Success(<iterator>))
 
 iterator.map(_.nextOption())
-// res3: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@424b4c28)))
+// res3: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@58017d7c)))
 ```
 
 In this example, `iterator` will work like a synchronous iterator, fetching the next

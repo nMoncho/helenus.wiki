@@ -21,14 +21,14 @@ val hotel = "Rotterdam Marriott"
 // hotel: String = "Rotterdam Marriott"
 
 val hotelsByName = cql"SELECT * FROM hotels_cql WHERE name = $hotel"
-// hotelsByName: api.cql.ScalaPreparedStatement.ScalaBoundStatement[Row] = com.datastax.oss.driver.internal.core.cql.DefaultBoundStatement@155d9ba0
+// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@79918388
 
 val resultSet = hotelsByName.execute()
-// resultSet: PagingIterable[hotelsByName.Tag] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@7987742b
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@83d6fc3
 
 val result = resultSet.nextOption()
-// result: Option[hotelsByName.Tag] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@551869de
+// result: Option[Row] = Some(
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@63294333
 // )
 ```
 
@@ -48,7 +48,7 @@ object Keyspace {
 val hotelsByNameWithConstants =
   cql"SELECT ${Keyspace.country}, ${Keyspace.name} FROM ${Keyspace.table} WHERE ${Keyspace.name} = $hotel".execute().nextOption()
 // hotelsByNameWithConstants: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@2c32a4ef
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@4b420a27
 // )
 ```
 
@@ -72,10 +72,10 @@ type of the selected column:
 
 ```scala
 val countryHotel = cql"SELECT * FROM hotels_cql WHERE name = $hotel".as[String]
-// countryHotel: api.cql.ScalaPreparedStatement.ScalaBoundStatement[String] = com.datastax.oss.driver.internal.core.cql.DefaultBoundStatement@48857a36
+// countryHotel: api.cql.WrappedBoundStatement[String] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@87bb84
 
 countryHotel.execute().nextOption()
-// res3: Option[countryHotel.Tag] = Some(value = "Rotterdam Marriott")
+// res3: Option[String] = Some(value = "Rotterdam Marriott")
 ```
 
 ### Multiple Columns Query with Tuple Result
@@ -84,10 +84,10 @@ we can use the `as` method to specify the type of those tuples:
 
 ```scala
 val countryAndCapacityHotel = cql"SELECT country, capacity FROM hotels_cql WHERE name = $hotel".as[(String, Int)]
-// countryAndCapacityHotel: api.cql.ScalaPreparedStatement.ScalaBoundStatement[(String, Int)] = com.datastax.oss.driver.internal.core.cql.DefaultBoundStatement@20ee3244
+// countryAndCapacityHotel: api.cql.WrappedBoundStatement[(String, Int)] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@606a7712
 
 countryAndCapacityHotel.execute().nextOption()
-// res4: Option[countryAndCapacityHotel.Tag] = Some(value = ("NL", 1000))
+// res4: Option[(String, Int)] = Some(value = ("NL", 1000))
 ```
 
 ### Case Classes
@@ -98,7 +98,7 @@ of a case class, we can use the `as` method to specify the case class type:
 case class Hotel(name: String, country: String, capacity: Int, occupancy: Int)
 
 implicit val hotelRowMapper: RowMapper[Hotel] = RowMapper[Hotel]
-// hotelRowMapper: RowMapper[Hotel] = net.nmoncho.helenus.internal.CaseClassRowMapperDerivation$$anonfun$net$nmoncho$helenus$internal$CaseClassRowMapperDerivation$$$nestedInanonfun$genericCCRowMapperBuilder$1$1@7e17e8
+// hotelRowMapper: RowMapper[Hotel] = net.nmoncho.helenus.internal.CaseClassRowMapperDerivation$$anonfun$net$nmoncho$helenus$internal$CaseClassRowMapperDerivation$$$nestedInanonfun$genericCCRowMapperBuilder$1$1@722a0f51
 
 cql"SELECT * FROM hotels_cql WHERE name = $hotel"
   .as[Hotel]

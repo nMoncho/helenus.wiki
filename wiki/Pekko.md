@@ -76,14 +76,14 @@ case class Person(id: Int, name: String, city: String)
 
 implicit val rowMapper: RowMapper[Person] = RowMapper[Person]
 
-val peopleQuery = "SELECT * FROM pekko_people WHERE id = ?".toAsyncCQL
+val peopleQuery = "SELECT * FROM pekko_people WHERE id = ?".toCQLAsync
         .prepare[Int].as[Person]
 
 val helenusSource: Source[Person, NotUsed] = peopleQuery.asReadSource(1)
 ```
 
 The integration usage is inteded as follows:
-- Transform your query with `.toCQL`.
+- Transform your query with `.toCQLAsync`.
 - Prepare the query with `.prepare`, providing the query parameter types.
 - Define a query result, which uses an implicit `RowMapper`. If this isn't
   provided, `Row` will be used as query result type.
@@ -115,7 +115,7 @@ offers both `Sink` and `Flow` for this purpose.
 implicit val personAdapter = Adapter[Person]
 
 val sink: Sink[Person, Future[Done]] =
-    "INSERT INTO pekko_people(id, name, city) VALUES (?, ?, ?)".toAsyncCQL
+    "INSERT INTO pekko_people(id, name, city) VALUES (?, ?, ?)".toCQLAsync
         .prepare[Int, String, String]
         .from[Person]
         .asWriteSink(CassandraWriteSettings.defaults)

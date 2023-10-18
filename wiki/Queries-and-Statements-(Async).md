@@ -13,7 +13,7 @@ import net.nmoncho.helenus.docs.WikiHelper
 import com.datastax.oss.driver.api.core.PagingIterable
 import com.datastax.oss.driver.api.core.cql.Row
 import com.datastax.oss.driver.internal.core.cql.DefaultRow
-import net.nmoncho.helenus.internal.cql.ScalaPreparedStatement
+import net.nmoncho.helenus.api.cql.ScalaPreparedStatement
 import com.datastax.oss.driver.api.core.cql.ResultSet
 
 import scala.concurrent.ExecutionContext.Implicits.global

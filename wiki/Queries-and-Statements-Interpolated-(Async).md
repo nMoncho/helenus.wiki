@@ -8,18 +8,17 @@ read the [synchronous counterpart](Queries-and-Statements) of this guide first.
 ```scala mdoc:invisible
 import com.datastax.oss.driver.api.core.CqlSession
 import com.datastax.oss.driver.api.core.`type`.codec.TypeCodec
-import net.nmoncho.helenus.docs.WikiHelper
-
 import com.datastax.oss.driver.api.core.PagingIterable
 import com.datastax.oss.driver.api.core.cql.Row
 import com.datastax.oss.driver.internal.core.cql.DefaultRow
-import net.nmoncho.helenus.internal.cql.ScalaPreparedStatement
 import com.datastax.oss.driver.api.core.cql.ResultSet
 
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.duration.DurationInt
 
+import net.nmoncho.helenus.api.cql.ScalaPreparedStatement
 import net.nmoncho.helenus.api.RowMapper
+import net.nmoncho.helenus.docs.WikiHelper
 
 val cqlSession: CqlSession = WikiHelper.cqlSession
 
@@ -61,7 +60,7 @@ Helenus defines several extension methods to create queries:
 
 ```scala mdoc
 val hotel = "Rotterdam Marriott"
-val hotelsByName = asyncCql"SELECT * FROM hotels_async WHERE name = $hotel"
+val hotelsByName = cqlAsync"SELECT * FROM hotels_async WHERE name = $hotel"
 
 val result = for {
   query <- hotelsByName
@@ -71,7 +70,7 @@ val result = for {
 
 Let's take this step by step:
 - Queries are defined as String literals with a CQL syntax.
-- Then by using `asyncCql` we interpolate values into the defined query, and prepare it asynchronously.
+- Then by using `cqlAsync` we interpolate values into the defined query, and prepare it asynchronously.
 - When a query is prepared, we can execute it whenever we see fit. In our _async_ API we
   can use `executeAsync` (or mix-and-match `prepare` with `executeAsync`, and `prepareAsync` with `execute`).
 - Finally, we also have extension methods on [MappedAsyncPagingIterable](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/MappedAsyncPagingIterable.html) to extract `Row` from them.

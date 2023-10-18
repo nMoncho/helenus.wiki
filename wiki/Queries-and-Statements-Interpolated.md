@@ -6,15 +6,15 @@ With this in mind, let's see how we can query Cassandra.
 ```scala mdoc:invisible
 import com.datastax.oss.driver.api.core.CqlSession
 import com.datastax.oss.driver.api.core.`type`.codec.TypeCodec
-import net.nmoncho.helenus.docs.WikiHelper
-
 import com.datastax.oss.driver.api.core.PagingIterable
 import com.datastax.oss.driver.api.core.cql.Row
 import com.datastax.oss.driver.internal.core.cql.DefaultRow
-import net.nmoncho.helenus.internal.cql.ScalaPreparedStatement
 import com.datastax.oss.driver.api.core.cql.ResultSet
 
 import net.nmoncho.helenus.api.RowMapper
+import net.nmoncho.helenus.api.cql.ScalaPreparedStatement
+import net.nmoncho.helenus.docs.WikiHelper
+
 
 val cqlSession: CqlSession = WikiHelper.cqlSession
 
