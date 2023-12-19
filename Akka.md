@@ -6,14 +6,14 @@ Helenus integrates with [Akka](https://akka.io/) through [Alpakka](https://doc.a
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-akka" % "1.0.0"
+libraryDependencies += "net.nmoncho" %% "helenus-akka" % "1.2.0"
 ```
 
 ## Installation - Business Source License
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-akka-busl" % "1.0.0"
+libraryDependencies += "net.nmoncho" %% "helenus-akka-busl" % "1.2.0"
 ```
 
 
@@ -53,7 +53,7 @@ val helenusSource: Source[Person, NotUsed] = peopleQuery.asReadSource(1)
 ```
 
 The integration usage is inteded as follows:
-- Transform your query with `.toCQL`.
+- Transform your query with `.toCQLAsync`.
 - Prepare the query with `.prepare`, providing the query parameter types.
 - Define a query result, which uses an implicit `RowMapper`. If this isn't
   provided, `Row` will be used as query result type.

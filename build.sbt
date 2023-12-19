@@ -1,17 +1,17 @@
 lazy val dependencies = new {
   object Version {
-    val helenus = "1.0.0"
+    val helenus = "1.2.0"
 
-    val scala213 = "2.13.10"
+    val scala213 = "2.13.12"
 
     val cassandraUnit = "4.3.1.0"
-    val dseJavaDriver = "4.15.0"
+    val dseJavaDriver = "4.17.0"
 
-    val akka    = "2.6.19" // 2.7 changed to business license
+    val akka    = "2.6.21" // 2.7 changed to business license
     val alpakka = "4.0.0" // 5.x changed to business license
 
-    val pekkoConnector = "1.0.0"
-    val pekkoTestKit   = "1.0.1"
+    val pekkoConnector = "1.0.1"
+    val pekkoTestKit   = "1.0.2"
   }
 
   val helenus     = "net.nmoncho" %% "helenus-core" % Version.helenus

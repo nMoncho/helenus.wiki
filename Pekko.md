@@ -4,7 +4,7 @@ Helenus integrates with [Pekko](https://pekko.apache.org/) through [Pekko Connec
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-pekko" % "1.0.0"
+libraryDependencies += "net.nmoncho" %% "helenus-pekko" % "1.2.0"
 ```
 
 
@@ -44,7 +44,7 @@ val helenusSource: Source[Person, NotUsed] = peopleQuery.asReadSource(1)
 ```
 
 The integration usage is inteded as follows:
-- Transform your query with `.toCQL`.
+- Transform your query with `.toCQLAsync`.
 - Prepare the query with `.prepare`, providing the query parameter types.
 - Define a query result, which uses an implicit `RowMapper`. If this isn't
   provided, `Row` will be used as query result type.

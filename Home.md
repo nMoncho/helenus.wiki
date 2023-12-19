@@ -12,7 +12,7 @@ avoid introducing a complex API.
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-core" % "1.0.0"
+libraryDependencies += "net.nmoncho" %% "helenus-core" % "1.2.0"
 ```
 
 ## Queries and Statements
