@@ -1,6 +1,6 @@
 lazy val dependencies = new {
   object Version {
-    val helenus = "1.2.0"
+    val helenus = "1.3.1"
 
     val scala213 = "2.13.12"
 

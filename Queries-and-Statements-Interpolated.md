@@ -21,14 +21,14 @@ val hotel = "Rotterdam Marriott"
 // hotel: String = "Rotterdam Marriott"
 
 val hotelsByName = cql"SELECT * FROM hotels_cql WHERE name = $hotel"
-// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@3fb7ab95
+// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@7fc58808
 
 val resultSet = hotelsByName.execute()
-// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@388c6826
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@3563944c
 
 val result = resultSet.nextOption()
 // result: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@5be593e6
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@7ac14cd
 // )
 ```
 
@@ -48,7 +48,7 @@ object Keyspace {
 val hotelsByNameWithConstants =
   cql"SELECT ${Keyspace.country}, ${Keyspace.name} FROM ${Keyspace.table} WHERE ${Keyspace.name} = $hotel".execute().nextOption()
 // hotelsByNameWithConstants: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@6cf2f38a
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@471b2416
 // )
 ```
 
@@ -72,7 +72,7 @@ type of the selected column:
 
 ```scala
 val countryHotel = cql"SELECT * FROM hotels_cql WHERE name = $hotel".as[String]
-// countryHotel: api.cql.WrappedBoundStatement[String] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@2c9173d3
+// countryHotel: api.cql.WrappedBoundStatement[String] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@26c88835
 
 countryHotel.execute().nextOption()
 // res3: Option[String] = Some(value = "Rotterdam Marriott")
@@ -84,7 +84,7 @@ we can use the `as` method to specify the type of those tuples:
 
 ```scala
 val countryAndCapacityHotel = cql"SELECT country, capacity FROM hotels_cql WHERE name = $hotel".as[(String, Int)]
-// countryAndCapacityHotel: api.cql.WrappedBoundStatement[(String, Int)] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@383a0683
+// countryAndCapacityHotel: api.cql.WrappedBoundStatement[(String, Int)] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@209d084a
 
 countryAndCapacityHotel.execute().nextOption()
 // res4: Option[(String, Int)] = Some(value = ("NL", 1000))
@@ -98,7 +98,7 @@ of a case class, we can use the `as` method to specify the case class type:
 case class Hotel(name: String, country: String, capacity: Int, occupancy: Int)
 
 implicit val hotelRowMapper: RowMapper[Hotel] = RowMapper[Hotel]
-// hotelRowMapper: RowMapper[Hotel] = net.nmoncho.helenus.internal.CaseClassRowMapperDerivation$$anonfun$net$nmoncho$helenus$internal$CaseClassRowMapperDerivation$$$nestedInanonfun$genericCCRowMapperBuilder$1$1@7c0e330d
+// hotelRowMapper: RowMapper[Hotel] = net.nmoncho.helenus.internal.CaseClassRowMapperDerivation$$anonfun$net$nmoncho$helenus$internal$CaseClassRowMapperDerivation$$$nestedInanonfun$genericCCRowMapperBuilder$1$1@10a57651
 
 cql"SELECT * FROM hotels_cql WHERE name = $hotel"
   .as[Hotel]

@@ -20,13 +20,13 @@ Helenus defines several extension methods to create queries:
 
 ```scala
 val hotelsByName = "SELECT * FROM hotels_async WHERE name = ?".toCQL.prepareAsync[String]
-// hotelsByName: concurrent.Future[internal.cql.ScalaPreparedStatement1[String, Row]] = Future(Success(net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@5abb3128))
+// hotelsByName: concurrent.Future[internal.cql.ScalaPreparedStatement1[String, Row]] = Future(Success(net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@29fd2b8e))
 
 val result = for {
   query <- hotelsByName
   resultSet <- query.executeAsync("Rotterdam Marriott")
 } yield resultSet.currPage.nextOption()
-// result: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@7b78f644)))
+// result: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@7c8ae60)))
 ```
 
 Let's take this step by step:
@@ -57,7 +57,7 @@ val iterator = for {
 // iterator: concurrent.Future[Iterator[Row]] = Future(Success(<iterator>))
 
 iterator.map(_.nextOption())
-// res3: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@1a8242bb)))
+// res3: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@37301c92)))
 ```
 
 In this example, `iterator` will work like a synchronous iterator, fetching the next
