@@ -17,14 +17,14 @@ Helenus defines several extension methods to create and prepare queries:
 
 ```scala
 val hotelsByName = "SELECT * FROM hotels WHERE name = ?".toCQL.prepare[String]
-// hotelsByName: internal.cql.ScalaPreparedStatement1[String, Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@2e69f051
+// hotelsByName: internal.cql.ScalaPreparedStatement1[String, Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@206b6a5a
 
 val resultSet = hotelsByName("Rotterdam Marriott").execute()
-// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@5047c831
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@4fbdfb9f
 
 val result = resultSet.nextOption()
 // result: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@2d8eb620
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@6fa6d998
 // )
 ```
 
@@ -41,11 +41,11 @@ There is also a short-hand syntax for executing a query:
 
 ```scala
 val shortHandRs = hotelsByName.execute("Rotterdam Marriott")
-// shortHandRs: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@254fc03a
+// shortHandRs: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@689d9c0f
 
 val shortHandResult = shortHandRs.nextOption()
 // shortHandResult: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@444557ba
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@135f02fc
 // )
 ```
 
@@ -58,14 +58,14 @@ match what the database is expecting. If these don't match, a warning will be lo
 We can also define and execute statement asynchronously (ie. with `Future`s):
 
 ```scala
-val hotelsByNameAsync = "SELECT * FROM hotels_async WHERE name = ?".toCQL.prepareAsync[String]
-// hotelsByNameAsync: concurrent.Future[internal.cql.ScalaPreparedStatement1[String, Row]] = Future(Failure(com.datastax.oss.driver.api.core.servererrors.InvalidQueryException: unconfigured table hotels_async))
+val hotelsByNameAsync = "SELECT * FROM hotels WHERE name = ?".toCQL.prepareAsync[String]
+// hotelsByNameAsync: concurrent.Future[internal.cql.ScalaPreparedStatement1[String, Row]] = Future(Success(net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@331e620b))
 
 val resultAsync = for {
   query <- hotelsByNameAsync
   resultSet <- query.executeAsync("Rotterdam Marriott")
 } yield resultSet.currPage.nextOption()
-// resultAsync: concurrent.Future[Option[Row]] = Future(Failure(com.datastax.oss.driver.api.core.servererrors.InvalidQueryException: unconfigured table hotels_async))
+// resultAsync: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@6a2d17e9)))
 ```
 
 Let's take this step by step:

@@ -88,7 +88,7 @@ match what the database is expecting. If these don't match, a warning will be lo
 We can also define and execute statement asynchronously (ie. with `Future`s):
 
 ```scala mdoc
-val hotelsByNameAsync = "SELECT * FROM hotels_async WHERE name = ?".toCQL.prepareAsync[String]
+val hotelsByNameAsync = "SELECT * FROM hotels WHERE name = ?".toCQL.prepareAsync[String]
 
 val resultAsync = for {
   query <- hotelsByNameAsync

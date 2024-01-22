@@ -94,7 +94,7 @@ This means that depending on the value of your constant, you may have to wrap it
 We can also define interpolated queries asynchronously with the `cqlAsync` prefix:
 
 ```scala mdoc
-val asyncBoundStatement = cqlAsync"SELECT * FROM hotels_async WHERE name = $hotel"
+val asyncBoundStatement = cqlAsync"SELECT * FROM hotels_cql WHERE name = $hotel"
 
 val asyncResult = for {
   query <- asyncBoundStatement

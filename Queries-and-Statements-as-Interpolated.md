@@ -18,14 +18,14 @@ val hotel = "Rotterdam Marriott"
 // hotel: String = "Rotterdam Marriott"
 
 val hotelsByName = cql"SELECT * FROM hotels_cql WHERE name = $hotel"
-// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@2026d7df
+// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@5be415c0
 
 val resultSet = hotelsByName.execute()
-// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@420bcd83
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@1f2c27f
 
 val result = resultSet.nextOption()
 // result: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@4289476e
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@69cdc828
 // )
 ```
 
@@ -51,7 +51,7 @@ object Keyspace {
 val hotelsByNameWithConstants =
   cql"SELECT ${Keyspace.country}, ${Keyspace.name} FROM ${Keyspace.table} WHERE ${Keyspace.name} = $hotel".execute().nextOption()
 // hotelsByNameWithConstants: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@61d46998
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@64eccc70
 // )
 ```
 
@@ -64,14 +64,14 @@ This means that depending on the value of your constant, you may have to wrap it
 We can also define interpolated queries asynchronously with the `cqlAsync` prefix:
 
 ```scala
-val asyncBoundStatement = cqlAsync"SELECT * FROM hotels_async WHERE name = $hotel"
-// asyncBoundStatement: concurrent.Future[api.cql.WrappedBoundStatement[Row]] = Future(Failure(com.datastax.oss.driver.api.core.servererrors.InvalidQueryException: unconfigured table hotels_async))
+val asyncBoundStatement = cqlAsync"SELECT * FROM hotels_cql WHERE name = $hotel"
+// asyncBoundStatement: concurrent.Future[api.cql.WrappedBoundStatement[Row]] = Future(Success(net.nmoncho.helenus.api.cql.WrappedBoundStatement@1f5d8f38))
 
 val asyncResult = for {
   query <- asyncBoundStatement
   resultSet <- query.executeAsync()
 } yield resultSet.currPage.nextOption()
-// asyncResult: concurrent.Future[Option[Row]] = Future(Failure(com.datastax.oss.driver.api.core.servererrors.InvalidQueryException: unconfigured table hotels_async))
+// asyncResult: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@8ab5796)))
 ```
 
 
