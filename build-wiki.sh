@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
-sbt wiki/mdoc && cat <<EOF
+
+
+pushd ./wiki && for f in *; do mv "$f" "$f.md"; done && popd && sbt wiki/mdoc && pushd ./wiki && for f in *; do mv "$f" "${f%%.*}"; done && popd && cat <<EOF
 
 ███████╗██╗   ██╗ ██████╗ ██████╗███████╗███████╗███████╗██╗██╗██╗
 ██╔════╝██║   ██║██╔════╝██╔════╝██╔════╝██╔════╝██╔════╝██║██║██║
@@ -10,3 +12,5 @@ sbt wiki/mdoc && cat <<EOF
 ╚══════╝ ╚═════╝  ╚═════╝ ╚═════╝╚══════╝╚══════╝╚══════╝╚═╝╚═╝╚═╝
 
 EOF
+
+

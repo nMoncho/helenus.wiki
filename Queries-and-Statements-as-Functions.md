@@ -1,42 +1,3 @@
-```scala mdoc:invisible
-import com.datastax.oss.driver.api.core.CqlSession
-import com.datastax.oss.driver.api.core.`type`.codec.TypeCodec
-import com.datastax.oss.driver.api.core.PagingIterable
-import com.datastax.oss.driver.api.core.cql.Row
-import com.datastax.oss.driver.internal.core.cql.DefaultRow
-import com.datastax.oss.driver.api.core.cql.ResultSet
-
-import net.nmoncho.helenus.api.RowMapper
-import net.nmoncho.helenus.api.cql.ScalaPreparedStatement
-import net.nmoncho.helenus.docs.WikiHelper
-
-implicit val ec: scala.concurrent.ExecutionContext = scala.concurrent.ExecutionContext.global
-
-val cqlSession: CqlSession = WikiHelper.cqlSession
-
-val table = "hotels_by_country"
-WikiHelper.executeDDL(
-    s"""CREATE TABLE IF NOT EXISTS hotels(
-        |  country      TEXT,
-        |  name         TEXT,
-        |  capacity     INT,
-        |  occupancy    INT,
-        |  PRIMARY KEY (name)
-        |)""".stripMargin
-)
-
-WikiHelper.executeDDL(
-    s"""CREATE MATERIALIZED VIEW IF NOT EXISTS hotels_by_country AS
-        |  SELECT * FROM hotels
-        |  WHERE country IS NOT NULL AND name IS NOT NULL
-        |  PRIMARY KEY (country, name)
-        |WITH CLUSTERING ORDER BY (name ASC)""".stripMargin
-)
-
-WikiHelper.execute(
-    "INSERT INTO hotels(country, name, capacity, occupancy) VALUES ('NL', 'Rotterdam Marriott', 1000, 800)"
-)
-```
 
 Let's see how we can query Cassandra using `PreparedStatement` as functions
 
@@ -44,7 +5,7 @@ Let's see how we can query Cassandra using `PreparedStatement` as functions
 ## Usage
 First we need to mark a [CqlSession](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html) implicit:
 
-```scala mdoc:silent
+```scala
 import net.nmoncho.helenus._
 
 implicit val session: CqlSession = cqlSession 
@@ -54,12 +15,17 @@ implicit val session: CqlSession = cqlSession
 ## Queries as Functions
 Helenus defines several extension methods to create and prepare queries:
 
-```scala mdoc
+```scala
 val hotelsByName = "SELECT * FROM hotels WHERE name = ?".toCQL.prepare[String]
+// hotelsByName: internal.cql.ScalaPreparedStatement1[String, Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@2e69f051
 
 val resultSet = hotelsByName("Rotterdam Marriott").execute()
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@5047c831
 
 val result = resultSet.nextOption()
+// result: Option[Row] = Some(
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@2d8eb620
+// )
 ```
 
 Let's take this step by step:
@@ -73,10 +39,14 @@ Let's take this step by step:
 
 There is also a short-hand syntax for executing a query:
 
-```scala mdoc
+```scala
 val shortHandRs = hotelsByName.execute("Rotterdam Marriott")
+// shortHandRs: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@254fc03a
 
 val shortHandResult = shortHandRs.nextOption()
+// shortHandResult: Option[Row] = Some(
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@444557ba
+// )
 ```
 
 After a statement is prepared, Helenus will check at runtime if the provided parameters types
@@ -87,13 +57,15 @@ match what the database is expecting. If these don't match, a warning will be lo
 
 We can also define and execute statement asynchronously (ie. with `Future`s):
 
-```scala mdoc
+```scala
 val hotelsByNameAsync = "SELECT * FROM hotels_async WHERE name = ?".toCQL.prepareAsync[String]
+// hotelsByNameAsync: concurrent.Future[internal.cql.ScalaPreparedStatement1[String, Row]] = Future(Failure(com.datastax.oss.driver.api.core.servererrors.InvalidQueryException: unconfigured table hotels_async))
 
 val resultAsync = for {
   query <- hotelsByNameAsync
   resultSet <- query.executeAsync("Rotterdam Marriott")
 } yield resultSet.currPage.nextOption()
+// resultAsync: concurrent.Future[Option[Row]] = Future(Failure(com.datastax.oss.driver.api.core.servererrors.InvalidQueryException: unconfigured table hotels_async))
 ```
 
 Let's take this step by step:

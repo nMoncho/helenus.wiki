@@ -1,24 +1,3 @@
-```scala mdoc:invisible
-import net.nmoncho.helenus._
-import net.nmoncho.helenus.internal.codec.collection._
-import net.nmoncho.helenus.docs.WikiHelper
-
-import com.datastax.oss.driver.api.core.CqlSession
-import com.datastax.oss.driver.api.core.`type`.codec.TypeCodec
-import com.datastax.oss.driver.api.core.`type`.reflect.GenericType
-import com.datastax.oss.driver.api.core.`type`.reflect.GenericTypeParameter
-import com.datastax.oss.driver.shaded.guava.common.reflect.TypeToken
-
-val cqlSession: CqlSession = WikiHelper.cqlSession
-
-WikiHelper.executeDDL(
-    """CREATE TYPE address(
-        |  street      TEXT,
-        |  number      INT,
-        |  addition    TEXT
-        |)""".stripMargin
-)
-```
 
 A [`TypeCodec`](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html)
 tells Cassandra how to encode, or decode, a particular JVM type.
@@ -55,7 +34,7 @@ respectively.
 
 Mark your enumeration either with the `NominalEncoded` or the `OrdinalEncoded` annotation:
 
-```scala mdoc
+```scala
 import net.nmoncho.helenus.api.{ NominalEncoded, OrdinalEncoded }
 
 @NominalEncoded
@@ -73,7 +52,9 @@ object Planets extends Enumeration {
 }
 
 val fingerCodec: TypeCodec[Fingers.Finger] = Codec[Fingers.Finger]
+// fingerCodec: TypeCodec[Fingers.Finger] = EnumerationNominalCodec[Fingers]
 val planetCodec: TypeCodec[Planets.Planet] = Codec[Planets.Planet]
+// planetCodec: TypeCodec[Planets.Planet] = EnumerationOrdinalCodec[Planets]
 ```
 
 ### Enumerations without extending `Enumeration`
@@ -81,7 +62,7 @@ val planetCodec: TypeCodec[Planets.Planet] = Codec[Planets.Planet]
 We can use a `sealed trait` or a `sealed abstract class` as an idiom to define enumerations.
 We can define a `TypeCodec` for them with a [`MappingCodec`](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/MappingCodec.html):
 
-```scala mdoc
+```scala
 sealed abstract class Room(val name: String)
 object Room {
     case object LivingRoom extends Room("living-room")
@@ -103,10 +84,11 @@ object Room {
 Cassandra [UDTs](https://docs.datastax.com/en/cql-oss/3.3/cql/cql_reference/cqlRefUDType.html)
 can be mapped to _case classes_. By using the `udtOf` we can derive a `TypeCodec`:
 
-```scala mdoc
+```scala
 case class Address(street: String, number: Int, addition: String)
 
 implicit val addressCodec: TypeCodec[Address] = Codec.udtOf[Address]()
+// addressCodec: TypeCodec[Address] = UtdCodec[Address]
 ```
 
 This method takes three optional parameters:
@@ -142,10 +124,11 @@ If we cannot respect this restriction, we must use:
 
 #### `udtFrom`
 
-```scala mdoc
+```scala
 case class Addr(street: String, addition: String, number: Int)
 
 implicit val addrCodec: TypeCodec[Addr] = Codec.udtFrom[Addr](session = cqlSession, name = "address")
+// addrCodec: TypeCodec[Addr] = UtdCodec[Addr]
 ```
 
 This method takes two optional parameters:
@@ -169,7 +152,7 @@ If you need support for another collection, you can extend one of the three abst
 
 For example, say you'd like to add support for `ArraySeq`, you could implement it by doing:
 
-```scala mdoc:silent
+```scala
 class IndexedSeqCodec[T](inner: TypeCodec[T], frozen: Boolean)
     extends AbstractSeqCodec[T, IndexedSeq](inner, frozen) {
 
@@ -196,7 +179,7 @@ can implement one yourself, it's pretty easy and straightforward.
 
 Let's take `Buffer` as an example:
 
-```scala mdoc:silent
+```scala
 import scala.collection.mutable
 
 class BufferCodec[T](inner: TypeCodec[T], frozen: Boolean)

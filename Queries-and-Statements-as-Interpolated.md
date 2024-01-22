@@ -1,49 +1,10 @@
-```scala mdoc:invisible
-import com.datastax.oss.driver.api.core.CqlSession
-import com.datastax.oss.driver.api.core.`type`.codec.TypeCodec
-import com.datastax.oss.driver.api.core.PagingIterable
-import com.datastax.oss.driver.api.core.cql.Row
-import com.datastax.oss.driver.internal.core.cql.DefaultRow
-import com.datastax.oss.driver.api.core.cql.ResultSet
-
-import net.nmoncho.helenus.api.RowMapper
-import net.nmoncho.helenus.api.cql.ScalaPreparedStatement
-import net.nmoncho.helenus.docs.WikiHelper
-
-implicit val ec: scala.concurrent.ExecutionContext = scala.concurrent.ExecutionContext.global
-
-val cqlSession: CqlSession = WikiHelper.cqlSession
-
-val table = "hotels_by_country_cql"
-WikiHelper.executeDDL(
-    s"""CREATE TABLE IF NOT EXISTS hotels_cql(
-        |  country      TEXT,
-        |  name         TEXT,
-        |  capacity     INT,
-        |  occupancy    INT,
-        |  PRIMARY KEY (name)
-        |)""".stripMargin
-)
-
-WikiHelper.executeDDL(
-    s"""CREATE MATERIALIZED VIEW IF NOT EXISTS hotels_by_country_cql AS
-        |  SELECT * FROM hotels_cql
-        |  WHERE country IS NOT NULL AND name IS NOT NULL
-        |  PRIMARY KEY (country, name)
-        |WITH CLUSTERING ORDER BY (name ASC)""".stripMargin
-)
-
-WikiHelper.execute(
-    "INSERT INTO hotels_cql(country, name, capacity, occupancy) VALUES ('NL', 'Rotterdam Marriott', 1000, 800)"
-)
-```
 
 Let's see how we can define queries as string interpolation:
 
 ## Usage
 First we need to mark a [CqlSession](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html) implicit:
 
-```scala mdoc:silent
+```scala
 import net.nmoncho.helenus._
 
 implicit val session: CqlSession = cqlSession
@@ -52,14 +13,20 @@ implicit val session: CqlSession = cqlSession
 ## Queries as Interpolated Strings
 Then we can define queries as Interpolated Strings, using the `cql` prefix:
 
-```scala mdoc
+```scala
 val hotel = "Rotterdam Marriott"
+// hotel: String = "Rotterdam Marriott"
 
 val hotelsByName = cql"SELECT * FROM hotels_cql WHERE name = $hotel"
+// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@2026d7df
 
 val resultSet = hotelsByName.execute()
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@420bcd83
 
 val result = resultSet.nextOption()
+// result: Option[Row] = Some(
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@4289476e
+// )
 ```
 
 After we interpolate at statement, we'll receive a `ScalaBoundStatement`, which
@@ -73,7 +40,7 @@ been sanitized.
 
 To avoid boilerplate, it's also possible to use constants, defined with `final val`, in your queries:
 
-```scala mdoc
+```scala
 object Keyspace {
   final val table = "hotels_cql"
 
@@ -83,6 +50,9 @@ object Keyspace {
 
 val hotelsByNameWithConstants =
   cql"SELECT ${Keyspace.country}, ${Keyspace.name} FROM ${Keyspace.table} WHERE ${Keyspace.name} = $hotel".execute().nextOption()
+// hotelsByNameWithConstants: Option[Row] = Some(
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@61d46998
+// )
 ```
 
 **Note**: Constants will be interpolated _as is_, even if they are in bind parameter position.
@@ -93,13 +63,15 @@ This means that depending on the value of your constant, you may have to wrap it
 
 We can also define interpolated queries asynchronously with the `cqlAsync` prefix:
 
-```scala mdoc
+```scala
 val asyncBoundStatement = cqlAsync"SELECT * FROM hotels_async WHERE name = $hotel"
+// asyncBoundStatement: concurrent.Future[api.cql.WrappedBoundStatement[Row]] = Future(Failure(com.datastax.oss.driver.api.core.servererrors.InvalidQueryException: unconfigured table hotels_async))
 
 val asyncResult = for {
   query <- asyncBoundStatement
   resultSet <- query.executeAsync()
 } yield resultSet.currPage.nextOption()
+// asyncResult: concurrent.Future[Option[Row]] = Future(Failure(com.datastax.oss.driver.api.core.servererrors.InvalidQueryException: unconfigured table hotels_async))
 ```
 
 

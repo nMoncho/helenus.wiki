@@ -49,7 +49,7 @@ Helenus builds on top of these concepts:
   out of executing the statement.
 - ScalaBoundStatement: When a `ScalaPreparedStatement` is executed it will produce a `ScalaBoundStatement`
   which carries along the output type defined by the original statement
-- RowMapper: A `RowMapper` tells Helenus how to extract desired results out of a [Row](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/cql/Row.html). `RowMapper`s can be defined explicitly, or derived implicitly ???ADD A LINK TO MORE INFO???
+- RowMapper: A `RowMapper` tells Helenus how to extract desired results out of a [Row](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/cql/Row.html). `RowMapper`s can be defined explicitly, or derived implicitly (See [Extracting Results](Extracting-Results))
 - Adapter: Statements are defined with a sequence of parameters. An `Adapter` tells Helenus how to adapt
   a complex type, such as case class, to the parameters a statement expects.
 - Mapping: A `Mapping` brings both an `Adapter` and a `RowMapper` under the same abstraction. Its goal is
@@ -91,7 +91,8 @@ To learn how to query with Helenus, see [Queries and Statements](Queries-and-Sta
 And for using the asynchronous API, see [Queries and Statements (Async)](Queries-and-Statements-Interpolated-(Async)).
 
 ## Codecs
-For documentation on [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html), see [Codecs](Codecs).
+For documentation on [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html),
+see [Codecs](TypeCodecs).
 
 ## Akka
 For Akka Streams integration, see [Akka](Akka).

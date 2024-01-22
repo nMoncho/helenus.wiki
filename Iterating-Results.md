@@ -1,44 +1,3 @@
-```scala mdoc:invisible
-import com.datastax.oss.driver.api.core.CqlSession
-import com.datastax.oss.driver.api.core.`type`.codec.TypeCodec
-import com.datastax.oss.driver.api.core.PagingIterable
-import com.datastax.oss.driver.api.core.cql.Row
-import com.datastax.oss.driver.internal.core.cql.DefaultRow
-import com.datastax.oss.driver.api.core.cql.ResultSet
-
-import net.nmoncho.helenus.api.RowMapper
-import net.nmoncho.helenus.api.cql.ScalaPreparedStatement
-import net.nmoncho.helenus.docs.WikiHelper
-
-val cqlSession: CqlSession = WikiHelper.cqlSession
-
-val table = "hotels_by_country"
-WikiHelper.executeDDL(
-    s"""CREATE TABLE IF NOT EXISTS hotels(
-        |  country      TEXT,
-        |  name         TEXT,
-        |  capacity     INT,
-        |  occupancy    INT,
-        |  PRIMARY KEY (name)
-        |)""".stripMargin
-)
-
-WikiHelper.executeDDL(
-    s"""CREATE MATERIALIZED VIEW IF NOT EXISTS hotels_by_country AS
-        |  SELECT * FROM hotels
-        |  WHERE country IS NOT NULL AND name IS NOT NULL
-        |  PRIMARY KEY (country, name)
-        |WITH CLUSTERING ORDER BY (name ASC)""".stripMargin
-)
-
-WikiHelper.execute(
-    "INSERT INTO hotels(country, name, capacity, occupancy) VALUES ('NL', 'Rotterdam Marriott', 1000, 800)"
-)
-
-import net.nmoncho.helenus._
-
-implicit val session: CqlSession = cqlSession
-```
 
 After executing a query we can iterate its results in different ways,
 it's **important** to keep in mind that, just like the Cassandra Java Driver
@@ -66,16 +25,23 @@ This method returns `null` when all rows have been exhausted. Helenus
 provides `nextOption` wrapping the same result with an `Option` to avoid
 propagating `null`s.
 
-```scala mdoc
+```scala
 val hotels = "SELECT * FROM hotels".toCQL.prepareUnit
+// hotels: internal.cql.ScalaPreparedStatementUnit[Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatementUnit@1ee7c1db
 
 val resultSet = hotels.execute()
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@342e26e4
 
 val first = resultSet.nextOption()
+// first: Option[Row] = Some(
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@2e98596
+// )
 
 val second = resultSet.nextOption()
+// second: Option[Row] = None
 
 val third = resultSet.nextOption()
+// third: Option[Row] = None
 ```
 
 ### Transform to a Scala Iterator
@@ -86,14 +52,20 @@ method provided by the Scala library.
 
 We can also do this in one step with the `iter` extension method:
 
-```scala mdoc
+```scala
 val iterator = hotels.execute().iter
+// iterator: Iterator[Row] = empty iterator
 
 val firstIt = iterator.nextOption()
+// firstIt: Option[Row] = Some(
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@78232f38
+// )
 
 val secondIt = resultSet.nextOption()
+// secondIt: Option[Row] = None
 
 val thirdIt = resultSet.nextOption()
+// thirdIt: Option[Row] = None
 ```
 
 ### Transform to a Scala Collection
@@ -101,8 +73,11 @@ val thirdIt = resultSet.nextOption()
 A `PagingIterable` can be converted to a Scala Collection with the
 `to` extension method:
 
-```scala mdoc
+```scala
 val allHotels = hotels.execute().to(List)
+// allHotels: List[Row] = List(
+//   com.datastax.oss.driver.internal.core.cql.DefaultRow@3559a239
+// )
 ```
 
 This conversion method should only be used when we know that the
