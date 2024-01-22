@@ -70,6 +70,9 @@ lazy val wiki = project
     ),
     mdocIn := file("wiki"),
     mdocOut := file("."),
+    mdocExtraArguments := Seq(
+      "--markdown-extensions", "mx"
+    ),
     libraryDependencies ++= Seq(
       dependencies.dseJavaDriver,
       dependencies.cassandraUnit,

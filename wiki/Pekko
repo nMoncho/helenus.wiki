@@ -1,11 +1,3 @@
-Helenus integrates with [Pekko](https://pekko.apache.org/) through [Pekko Connectors](https://pekko.apache.org/docs/pekko-connectors/current/).
-
-## Installation
-Include the library into you project definition:
-
-```scala
-libraryDependencies += "net.nmoncho" %% "helenus-pekko" % "@VERSION@"
-```
 
 ```scala mdoc:invisible
 // ====================================================================================
@@ -45,6 +37,15 @@ WikiHelper.execute(
 WikiHelper.execute(
     s"INSERT INTO $table(id, name, city) VALUES (3, 'Tim', 'London')"
 )
+```
+
+Helenus integrates with [Pekko](https://pekko.apache.org/) through [Pekko Connectors](https://pekko.apache.org/docs/pekko-connectors/current/).
+
+## Installation
+Include the library into you project definition:
+
+```scala
+libraryDependencies += "net.nmoncho" %% "helenus-pekko" % "@VERSION@"
 ```
 
 ## Setup
@@ -88,9 +89,11 @@ The integration usage is inteded as follows:
 - Define a query result, which uses an implicit `RowMapper`. If this isn't
   provided, `Row` will be used as query result type.
 - Transform your query into a source with `asReadSource`. This method
-  follows the same principle as `ScalaPreparedStatement`. Use this method as a factory for `Source`s.
+  follows the same principle as `ScalaPreparedStatement`. Use this method
+  as a factory for `Source`s.
 
-This last method isn't the only integration point with Pekko. `CassandraSource` can also be used with Helenus:
+This last method isn't the only integration point with Pekko. `CassandraSource`
+can also be used with Helenus:
 
 ```scala mdoc:silent
 import _root_.org.apache.pekko.stream.connectors.cassandra.scaladsl.CassandraSource
@@ -99,7 +102,8 @@ val pekkoSource: Source[Person, NotUsed] =
     CassandraSource.fromFuture(peopleQuery.map(query => query(1))).map(rowMapper.apply)
 ```
 
-We arrive at the same `Source[Person, NotUsed]`. Executing these queries is performed as usual:
+We arrive at the same `Source[Person, NotUsed]`. Executing these queries is
+performed as usual:
 
 ```scala mdoc
 Await.result(helenusSource.runWith(Sink.head), 5.seconds)
@@ -108,8 +112,8 @@ Await.result(pekkoSource.runWith(Sink.head), 5.seconds)
 ```
 
 ## Writing to Cassandra
-We can use the same facilities when inserting, or updating, to Cassandra. Unlike Pekko, Helenus
-offers both `Sink` and `Flow` for this purpose.
+We can use the same facilities when inserting, or updating, to Cassandra.
+Unlike Pekko, Helenus offers both `Sink` and `Flow` for this purpose.
 
 ```scala mdoc:silent
 implicit val personAdapter = Adapter[Person]
