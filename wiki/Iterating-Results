@@ -45,6 +45,8 @@ it's **important** to keep in mind that, just like the Cassandra Java Driver
 results can only be iterated *once*. If the result is short enough, it can
 be converted to a Scala collection and iterated multiple times.
 
+For paging results, please read [Pagination](Pagination).
+
 ## Synchronous Results
 
 When executing a query synchronously we get a [`PagingIterable[T]`](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/PagingIterable.html),

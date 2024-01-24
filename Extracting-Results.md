@@ -28,7 +28,7 @@ val countryHotel =
     "SELECT country FROM hotels WHERE name = ?".toCQL
         .prepare[String]
         .as[String]
-// countryHotel: internal.cql.ScalaPreparedStatement1[String, String] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@7408b998
+// countryHotel: internal.cql.ScalaPreparedStatement1[String, String] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@10b6ee29
 
 countryHotel.execute("Rotterdam Marriott").nextOption()
 // res3: Option[String] = Some(value = "NL")
@@ -42,7 +42,7 @@ val countryAndCapacityHotel =
     "SELECT country, capacity FROM hotels WHERE name = ?".toCQL
         .prepare[String]
         .as[(String, Int)]
-// countryAndCapacityHotel: internal.cql.ScalaPreparedStatement1[String, (String, Int)] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@37a46255
+// countryAndCapacityHotel: internal.cql.ScalaPreparedStatement1[String, (String, Int)] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@97a4220
 
 countryAndCapacityHotel.execute("Rotterdam Marriott").nextOption()
 // res4: Option[(String, Int)] = Some(value = ("NL", 1000))
@@ -59,10 +59,10 @@ then use the `as` method like we have seen before:
 case class Hotel(name: String, country: String, capacity: Int, occupancy: Int)
 
 implicit val hotelRowMapper: RowMapper[Hotel] = RowMapper[Hotel] // Derive RowMapper
-// hotelRowMapper: RowMapper[Hotel] = net.nmoncho.helenus.internal.CaseClassRowMapperDerivation$$anonfun$net$nmoncho$helenus$internal$CaseClassRowMapperDerivation$$$nestedInanonfun$genericCCRowMapperBuilder$1$1@dc6c0c1 // Derive RowMapper
+// hotelRowMapper: RowMapper[Hotel] = net.nmoncho.helenus.internal.CaseClassRowMapperDerivation$$anonfun$net$nmoncho$helenus$internal$CaseClassRowMapperDerivation$$$nestedInanonfun$genericCCRowMapperBuilder$1$1@2bcb7fb // Derive RowMapper
 
 val hotelsByName = "SELECT * FROM hotels WHERE name = ?".toCQL.prepare[String].as[Hotel]
-// hotelsByName: internal.cql.ScalaPreparedStatement1[String, Hotel] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@5e56fddc
+// hotelsByName: internal.cql.ScalaPreparedStatement1[String, Hotel] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@63b517dc
 
 hotelsByName
     .execute("Rotterdam Marriott")

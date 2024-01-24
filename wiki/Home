@@ -61,7 +61,7 @@ Helenus builds on top of these concepts:
   `"hotelId"` Helenus will expect a column name `"hotelId"`). With an implicit `ColumnNamingScheme` you can control
   how this mapping is done.
 - Pager: A `Pager` let's you query results in a paginated fashion, providing a consistent behavior regardless
-  of how you execute such query.
+  of how you execute such query. Please read [Pagination](Pagination)
 
 With these concepts in mind, let's see how we work with the library.
 

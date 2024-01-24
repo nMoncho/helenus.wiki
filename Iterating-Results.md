@@ -4,6 +4,8 @@ it's **important** to keep in mind that, just like the Cassandra Java Driver
 results can only be iterated *once*. If the result is short enough, it can
 be converted to a Scala collection and iterated multiple times.
 
+For paging results, please read [Pagination](Pagination).
+
 ## Synchronous Results
 
 When executing a query synchronously we get a [`PagingIterable[T]`](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/PagingIterable.html),
@@ -27,14 +29,14 @@ propagating `null`s.
 
 ```scala
 val hotels = "SELECT * FROM hotels".toCQL.prepareUnit
-// hotels: internal.cql.ScalaPreparedStatementUnit[Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatementUnit@2df3970d
+// hotels: internal.cql.ScalaPreparedStatementUnit[Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatementUnit@590c8273
 
 val resultSet = hotels.execute()
-// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@6ecd9f51
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@70bff70a
 
 val first = resultSet.nextOption()
 // first: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@a6fbf22
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@3f2bc049
 // )
 
 val second = resultSet.nextOption()
@@ -58,7 +60,7 @@ val iterator = hotels.execute().iter
 
 val firstIt = iterator.nextOption()
 // firstIt: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@1786f0ff
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@25e0c834
 // )
 
 val secondIt = resultSet.nextOption()
@@ -76,7 +78,7 @@ A `PagingIterable` can be converted to a Scala Collection with the
 ```scala
 val allHotels = hotels.execute().to(List)
 // allHotels: List[Row] = List(
-//   com.datastax.oss.driver.internal.core.cql.DefaultRow@1f4155b8
+//   com.datastax.oss.driver.internal.core.cql.DefaultRow@57a8f8e8
 // )
 ```
 

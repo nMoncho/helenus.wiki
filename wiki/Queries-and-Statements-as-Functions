@@ -111,3 +111,5 @@ we get out of these queries.
 
 We can [iterate](Iterating-Results) results using some extension methods, and we can map
 rows to a more meaningful [result](Extracting-Results) using `RowMapper`s.
+
+We can also [page](Pagination) over results using `Pager`s.
