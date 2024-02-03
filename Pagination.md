@@ -36,17 +36,17 @@ can be constructed from a `ScalaPreparedStatement`:
 
 ```scala
 val query = "SELECT * FROM hotels_by_country WHERE country = ?".toCQL.prepare[String].as[Hotel]
-// query: internal.cql.ScalaPreparedStatement1[String, Hotel] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@511d71c6
+// query: internal.cql.ScalaPreparedStatement1[String, Hotel] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@13417111
 
 val pager = query.pager("NL")
-// pager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@1d0fd3a5
+// pager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@2a493dc
 
 val (nextPager, firstPage) = pager.execute(pageSize = 2)
-// nextPager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@6963ad67
+// nextPager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@3bcba261
 // firstPage: Iterator[Hotel] = non-empty iterator
 
 val (finalPager, secondPage) = pager.execute(pageSize = 10)
-// finalPager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@454543d
+// finalPager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@5c6a501a
 // secondPage: Iterator[Hotel] = non-empty iterator
 ```
 
@@ -70,7 +70,7 @@ val Some(pagingState) = nextPager.pagingState
 // pagingState: com.datastax.oss.driver.api.core.cql.PagingState = 001e001000120010526f7474657264616d2048696c746f6ef07ffffffdf07ffffffd0bacc121391f44d2e77b5d0e6d99d4d60004
 
 val Success(continuedPager) = query.pager(pagingState, "NL")
-// continuedPager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@67253de9
+// continuedPager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@7a761238
 
 val (_, secondPageAgain) = continuedPager.execute(pageSize = 10)
 // secondPageAgain: Iterator[Hotel] = non-empty iterator
@@ -90,13 +90,13 @@ deserializing a `PagingState`:
 import net.nmoncho.helenus.api.cql.PagerSerializer
 
 implicit val serializer: PagerSerializer[String] = PagerSerializer.DefaultPagingStateSerializer
-// serializer: PagerSerializer[String] = net.nmoncho.helenus.api.cql.PagerSerializer$DefaultPagingStateSerializer$@13d9bcff
+// serializer: PagerSerializer[String] = net.nmoncho.helenus.api.cql.PagerSerializer$DefaultPagingStateSerializer$@1cc86fbd
 
 val Some(encodedState) = nextPager.encodePagingState
 // encodedState: serializer.SerializedState = "001e001000120010526f7474657264616d2048696c746f6ef07ffffffdf07ffffffd0bacc121391f44d2e77b5d0e6d99d4d60004"
 
 val Success(anotherContinuedPager) = query.pager(encodedState, "NL")
-// anotherContinuedPager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@417d71c8
+// anotherContinuedPager: api.cql.Pager[Hotel] = net.nmoncho.helenus.internal.cql.Pager@32f4481
 
 val (_, secondPageAnotherTime) = anotherContinuedPager.execute(pageSize = 10)
 // secondPageAnotherTime: Iterator[Hotel] = non-empty iterator
