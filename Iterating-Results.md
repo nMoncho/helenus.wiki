@@ -29,14 +29,14 @@ propagating `null`s.
 
 ```scala
 val hotels = "SELECT * FROM hotels".toCQL.prepareUnit
-// hotels: internal.cql.ScalaPreparedStatementUnit[Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatementUnit@289886a2
+// hotels: internal.cql.ScalaPreparedStatementUnit[Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatementUnit@165a19d2
 
 val resultSet = hotels.execute()
-// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@378ed660
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@470b5dec
 
 val first = resultSet.nextOption()
 // first: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@54409b1c
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@4d6ff842
 // )
 
 val second = resultSet.nextOption()
@@ -60,7 +60,7 @@ val iterator = hotels.execute().iter
 
 val firstIt = iterator.nextOption()
 // firstIt: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@60de65dd
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@30bd66a8
 // )
 
 val secondIt = resultSet.nextOption()
@@ -78,7 +78,7 @@ A `PagingIterable` can be converted to a Scala Collection with the
 ```scala
 val allHotels = hotels.execute().to(List)
 // allHotels: List[Row] = List(
-//   com.datastax.oss.driver.internal.core.cql.DefaultRow@2e418aec
+//   com.datastax.oss.driver.internal.core.cql.DefaultRow@788f0e3e
 // )
 ```
 
