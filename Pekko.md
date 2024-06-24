@@ -6,7 +6,7 @@ Helenus integrates with [Pekko](https://pekko.apache.org/) through [Pekko Connec
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-pekko" % "1.5.0"
+libraryDependencies += "net.nmoncho" %% "helenus-pekko" % "1.6.1"
 ```
 
 ## Setup
@@ -79,7 +79,7 @@ We can use the same facilities when inserting, or updating, to Cassandra.
 Unlike Pekko, Helenus offers both `Sink` and `Flow` for this purpose.
 
 ```scala
-implicit val personAdapter = Adapter[Person]
+implicit val personAdapter: Adapter[Person, (Int, String, String)] = Adapter[Person]
 
 val sink: Sink[Person, Future[Done]] =
     "INSERT INTO pekko_people(id, name, city) VALUES (?, ?, ?)".toCQLAsync

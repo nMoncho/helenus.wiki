@@ -17,14 +17,14 @@ Helenus defines several extension methods to create and prepare queries:
 
 ```scala
 val hotelsByName = "SELECT * FROM hotels WHERE name = ?".toCQL.prepare[String]
-// hotelsByName: internal.cql.ScalaPreparedStatement1[String, Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@6bed30ac
+// hotelsByName: internal.cql.ScalaPreparedStatement1[String, Row] = net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@66246f48
 
 val resultSet = hotelsByName("Rotterdam Marriott").execute()
-// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@3c60623
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@44e96d1e
 
 val result = resultSet.nextOption()
 // result: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@e18efc4
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@32fe6674
 // )
 ```
 
@@ -41,11 +41,11 @@ There is also a short-hand syntax for executing a query:
 
 ```scala
 val shortHandRs = hotelsByName.execute("Rotterdam Marriott")
-// shortHandRs: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@7ef3cc9b
+// shortHandRs: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@25645c81
 
 val shortHandResult = shortHandRs.nextOption()
 // shortHandResult: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@7c99ebb9
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@60ff394a
 // )
 ```
 
@@ -59,13 +59,13 @@ We can also define and execute statement asynchronously (ie. with `Future`s):
 
 ```scala
 val hotelsByNameAsync = "SELECT * FROM hotels WHERE name = ?".toCQL.prepareAsync[String]
-// hotelsByNameAsync: concurrent.Future[internal.cql.ScalaPreparedStatement1[String, Row]] = Future(Success(net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@4fdd1d17))
+// hotelsByNameAsync: concurrent.Future[internal.cql.ScalaPreparedStatement1[String, Row]] = Future(Success(net.nmoncho.helenus.internal.cql.ScalaPreparedStatement1@6f7129d6))
 
 val resultAsync = for {
   query <- hotelsByNameAsync
   resultSet <- query.executeAsync("Rotterdam Marriott")
 } yield resultSet.currPage.nextOption()
-// resultAsync: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@6f2bde7)))
+// resultAsync: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@2e7d2f8a)))
 ```
 
 Let's take this step by step:

@@ -18,14 +18,14 @@ val hotel = "Rotterdam Marriott"
 // hotel: String = "Rotterdam Marriott"
 
 val hotelsByName = cql"SELECT * FROM hotels_cql WHERE name = $hotel"
-// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@44b1f3a5
+// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@3a3b391f
 
 val resultSet = hotelsByName.execute()
-// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@4298aaf6
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@68c46f0a
 
 val result = resultSet.nextOption()
 // result: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@38d54b36
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@42685710
 // )
 ```
 
@@ -51,7 +51,7 @@ object Keyspace {
 val hotelsByNameWithConstants =
   cql"SELECT ${Keyspace.country}, ${Keyspace.name} FROM ${Keyspace.table} WHERE ${Keyspace.name} = $hotel".execute().nextOption()
 // hotelsByNameWithConstants: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@18fe2c5
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@42f11b89
 // )
 ```
 
@@ -65,13 +65,13 @@ We can also define interpolated queries asynchronously with the `cqlAsync` prefi
 
 ```scala
 val asyncBoundStatement = cqlAsync"SELECT * FROM hotels_cql WHERE name = $hotel"
-// asyncBoundStatement: concurrent.Future[api.cql.WrappedBoundStatement[Row]] = Future(Success(net.nmoncho.helenus.api.cql.WrappedBoundStatement@4a68058a))
+// asyncBoundStatement: concurrent.Future[api.cql.WrappedBoundStatement[Row]] = Future(Success(net.nmoncho.helenus.api.cql.WrappedBoundStatement@21e13109))
 
 val asyncResult = for {
   query <- asyncBoundStatement
   resultSet <- query.executeAsync()
 } yield resultSet.currPage.nextOption()
-// asyncResult: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@4da0d92b)))
+// asyncResult: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@6a96b600)))
 ```
 
 

@@ -1,6 +1,6 @@
 lazy val dependencies = new {
   object Version {
-    val helenus = "1.5.0"
+    val helenus = "1.6.1"
 
     val scala213 = "2.13.12"
 
@@ -10,6 +10,8 @@ lazy val dependencies = new {
     val akka    = "2.6.21" // 2.7 changed to business license
     val alpakka = "4.0.0" // 5.x changed to business license
 
+    val flink = "1.18.0"
+
     val pekkoConnector = "1.0.1"
     val pekkoTestKit   = "1.0.2"
   }
@@ -17,6 +19,7 @@ lazy val dependencies = new {
   val helenus     = "net.nmoncho" %% "helenus-core" % Version.helenus
   val helenusAkka = "net.nmoncho" %% "helenus-akka" % Version.helenus
   val helenusPekko = "net.nmoncho" %% "helenus-pekko" % Version.helenus
+  val helenusFlink = "net.nmoncho" %% "helenus-flink" % Version.helenus
 
   // 'core' dependencies
   val cassandraUnit = "org.cassandraunit" % "cassandra-unit"   % Version.cassandraUnit
@@ -25,6 +28,12 @@ lazy val dependencies = new {
   // 'akka' dependencies
   val alpakka     = "com.lightbend.akka" %% "akka-stream-alpakka-cassandra" % Version.alpakka
   val akkaTestKit = "com.typesafe.akka"  %% "akka-testkit"                  % Version.akka
+
+  // 'flink' dependencies
+  val flinkCore          = "org.apache.flink" % "flink-core"           % Version.flink
+  val flinkStreamingJava = "org.apache.flink" % "flink-streaming-java" % Version.flink
+  val flinkConnectorBase = "org.apache.flink" % "flink-connector-base" % Version.flink
+  val flinkTestUtils     = "org.apache.flink" % "flink-test-utils"     % Version.flink
 
   // 'pekko' dependencies
   val pekkoConnector = "org.apache.pekko" %% "pekko-connectors-cassandra" % Version.pekkoConnector
@@ -77,7 +86,12 @@ lazy val wiki = project
       dependencies.pekkoConnector,
       dependencies.helenus,
       dependencies.helenusAkka,
-      dependencies.helenusPekko
+      dependencies.helenusPekko,
+      dependencies.helenusFlink,
+      dependencies.flinkCore,
+      dependencies.flinkStreamingJava,
+      dependencies.flinkConnectorBase,
+      dependencies.flinkTestUtils
     )
   )
 
