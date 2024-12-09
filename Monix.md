@@ -1,6 +1,6 @@
 
 
-Helenus integrates with [Monix]https://monix.io/) through [Monix Reactive](https://monix.io/docs/current/#monix-reactive).
+Helenus integrates with [Monix](https://monix.io/) through [Monix Reactive](https://monix.io/docs/current/#monix-reactive).
 
 ## Installation
 Include the library into you project definition:
