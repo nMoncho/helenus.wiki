@@ -1,0 +1,123 @@
+
+```scala mdoc:invisible
+// ====================================================================================
+//                                      WIKI SETUP
+// ====================================================================================
+
+import com.datastax.oss.driver.api.core.CqlSession
+import monix.execution.Scheduler.Implicits.global
+import monix.reactive.Consumer
+import monix.reactive.Observable
+import net.nmoncho.helenus.docs.WikiHelper
+import scala.concurrent.{ Await, Future }
+import scala.concurrent.duration.DurationInt
+
+val table = "monix_people"
+WikiHelper.executeDDL(
+    s"""CREATE TABLE IF NOT EXISTS $table(
+     |   id          INT,
+     |   name        TEXT,
+     |   city        TEXT,
+     |   PRIMARY KEY (id)
+     |)""".stripMargin
+)
+
+WikiHelper.execute(
+    s"INSERT INTO $table(id, name, city) VALUES (1, 'John', 'Rome')"
+)
+WikiHelper.execute(
+    s"INSERT INTO $table(id, name, city) VALUES (2, 'Ralph', 'New York')"
+)
+WikiHelper.execute(
+    s"INSERT INTO $table(id, name, city) VALUES (3, 'Tim', 'London')"
+)
+
+val cqlSession: CqlSession = WikiHelper.cqlSession
+```
+
+Helenus integrates with [Monix]https://monix.io/) through [Monix Reactive](https://monix.io/docs/current/#monix-reactive).
+
+## Installation
+Include the library into you project definition:
+
+```scala
+libraryDependencies += "net.nmoncho" %% "helenus-monix" % "@VERSION@"
+```
+
+## Setup
+The integration with Monix tries to be as seamless as possible. Marking a `CqlSession` implicit is the only thing required to use Helenus:
+
+```scala mdoc:silent
+implicit val session: CqlSession = cqlSession
+```
+
+## Reading from Cassandra
+Cassandra queries are mapped to Monix `Observable`s.
+With Helenus we can leverage any defined `RowMapper` to adapt a `Observable[Row]` to a `Observable[A]`.
+
+```scala mdoc:silent
+import net.nmoncho.helenus._
+import net.nmoncho.helenus.api.RowMapper
+import net.nmoncho.helenus.api.cql.Adapter
+import net.nmoncho.helenus.monix._
+
+case class Person(id: Int, name: String, city: String)
+
+implicit val rowMapper: RowMapper[Person] = RowMapper[Person]
+
+val peopleQuery = "SELECT * FROM monix_people WHERE id = ?".toCQL
+        .prepare[Int].as[Person]
+
+val helenusObservable: Observable[Person] = peopleQuery.asObservable(1)
+```
+
+The integration usage is intended as follows:
+- Transform your query with `.toCQLAsync`.
+- Prepare the query with `.prepare`, providing the query parameter types.
+- Define a query result, which uses an implicit `RowMapper`. If this isn't
+  provided, `Row` will be used as query result type.
+- Transform your query into an Observable with `asObservable`. This method
+  follows the same principle as `ScalaPreparedStatement`. Use this method
+  as a factory for `Source`s.
+
+We arrive at the same `Source[Person, NotUsed]`. Executing these queries is
+performed as usual:
+
+```scala mdoc
+Await.result(helenusObservable.toListL.runToFuture, 5.seconds)
+```
+
+## Writing to Cassandra
+We can use the same facilities when inserting, or updating, to Cassandra.
+
+```scala mdoc:silent
+implicit val personAdapter: Adapter[Person, (Int, String, String)] = Adapter[Person]
+
+val consumer: Consumer[Person, Unit] =
+    "INSERT INTO monix_people(id, name, city) VALUES (?, ?, ?)".toCQL
+        .prepare[Int, String, String]
+        .from[Person]
+        .asConsumer()
+
+val people: Observable[Person] = Observable.from(List(
+  Person(4, "Jane", "Amsterdam"),
+  Person(5, "Lisa", "Paris"),
+  Person(6, "Maria", "Madrid")
+))
+
+val insert = people.consumeWith(consumer)
+```
+
+```scala mdoc:invisible
+// must wait until ready so next block has data
+Await.ready(insert.runToFuture, 5.seconds)
+```
+
+We can then query these data as shown above:
+
+```scala mdoc
+Await.result(
+    peopleQuery.asObservable(5).toListL.runToFuture,
+    5.seconds
+)
+```

@@ -1,6 +1,6 @@
 lazy val dependencies = new {
   object Version {
-    val helenus = "1.6.1"
+    val helenus = "1.7.0"
 
     val scala213 = "2.13.12"
 
@@ -12,6 +12,8 @@ lazy val dependencies = new {
 
     val flink = "1.18.0"
 
+    val monix = "3.4.1"
+
     val pekkoConnector = "1.0.1"
     val pekkoTestKit   = "1.0.2"
   }
@@ -20,6 +22,7 @@ lazy val dependencies = new {
   val helenusAkka = "net.nmoncho" %% "helenus-akka" % Version.helenus
   val helenusPekko = "net.nmoncho" %% "helenus-pekko" % Version.helenus
   val helenusFlink = "net.nmoncho" %% "helenus-flink" % Version.helenus
+  val helenusMonix = "net.nmoncho" %% "helenus-monix" % Version.helenus
 
   // 'core' dependencies
   val cassandraUnit = "org.cassandraunit" % "cassandra-unit"   % Version.cassandraUnit
@@ -34,6 +37,10 @@ lazy val dependencies = new {
   val flinkStreamingJava = "org.apache.flink" % "flink-streaming-java" % Version.flink
   val flinkConnectorBase = "org.apache.flink" % "flink-connector-base" % Version.flink
   val flinkTestUtils     = "org.apache.flink" % "flink-test-utils"     % Version.flink
+
+  // 'monix' dependencies
+  val monix         = "io.monix" %% "monix"          % Version.monix
+  val monixReactive = "io.monix" %% "monix-reactive" % Version.monix
 
   // 'pekko' dependencies
   val pekkoConnector = "org.apache.pekko" %% "pekko-connectors-cassandra" % Version.pekkoConnector
@@ -88,10 +95,13 @@ lazy val wiki = project
       dependencies.helenusAkka,
       dependencies.helenusPekko,
       dependencies.helenusFlink,
+      dependencies.helenusMonix,
       dependencies.flinkCore,
       dependencies.flinkStreamingJava,
       dependencies.flinkConnectorBase,
-      dependencies.flinkTestUtils
+      dependencies.flinkTestUtils,
+      dependencies.monix,
+      dependencies.monixReactive
     )
   )
 

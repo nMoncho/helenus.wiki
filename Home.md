@@ -10,7 +10,7 @@ avoid introducing a complex API.
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-core" % "1.6.1"
+libraryDependencies += "net.nmoncho" %% "helenus-core" % "1.7.0"
 ```
 
 ## Motivation
@@ -99,6 +99,9 @@ For Akka Streams integration, see [Akka](Akka).
 
 ## Flink
 For Flink integration, see [Flink](Flink).
+
+## Monix
+For Monix integration, see [Monix](Monix).
 
 ## Pekko
 For Pekko Streams integration, see [Pekko](Pekko).
