@@ -11,7 +11,7 @@ in the future.
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-flink" % "1.6.1"
+libraryDependencies += "net.nmoncho" %% "helenus-flink" % "1.7.0"
 ```
 
 ## Setup
@@ -47,7 +47,7 @@ import net.nmoncho.helenus.api.RowMapper
 import net.nmoncho.helenus.api.cql.Adapter
 import net.nmoncho.helenus.flink._
 import net.nmoncho.helenus.flink.source.CassandraSource
-import net.nmoncho.helenus.flink.typeinfo.TypeInfoFactory._
+import net.nmoncho.helenus.flink.typeinfo.TypeInformationDerivation._
 
 case class Person(id: Int, name: String, city: String)
 
@@ -62,7 +62,7 @@ implicit val rowMapper: RowMapper[Person] = new RowMapper[Person] {
   )
 }
 
-implicit val personTypeInfo: TypeInformation[Person] = pojoFactory[Person]
+implicit val personTypeInfo: TypeInformation[Person] = Pojo[Person]
 
 val peopleQuery = (session: CqlSession) =>
   "SELECT * FROM flink_people".toCQL(session).prepareUnit.as[Person].apply()

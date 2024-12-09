@@ -82,12 +82,12 @@ object Room {
 
 ## User Defined Types (UDTs)
 Cassandra [UDTs](https://docs.datastax.com/en/cql-oss/3.3/cql/cql_reference/cqlRefUDType.html)
-can be mapped to _case classes_. By using the `udtOf` we can derive a `TypeCodec`:
+can be mapped to _case classes_. By using the `identicalUdtOf` we can derive a `TypeCodec`:
 
 ```scala
 case class Address(street: String, number: Int, addition: String)
 
-implicit val addressCodec: TypeCodec[Address] = Codec.udtOf[Address]()
+implicit val addressCodec: TypeCodec[Address] = Codec.identicalUdtOf[Address]()
 // addressCodec: TypeCodec[Address] = UtdCodec[Address]
 ```
 
@@ -103,7 +103,7 @@ This method takes three optional parameters:
 
 ### UDT Field Order
 
-When using `udtOf` it's important to respect the same component order
+When using `identicalUdtOf` it's important to respect the same component order
 as the one used in the CQL type. For the previous example, this would
 be a valid definition:
 
@@ -117,17 +117,17 @@ CREATE TYPE address(
 
 If we cannot respect this restriction, we must use:
 
-- `udtFrom`: This method requires a to a [`CqlSession`](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html)
+- `nonIdenticalUdtCodecOf`: This method requires a to a [`CqlSession`](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html)
   to find how fields should be mapped.
 - `udtFromFields`: This method allows us to define the order
   of the CQL type without requiring a `CqlSession`.
 
-#### `udtFrom`
+#### `nonIdenticalUdtCodecOf`
 
 ```scala
 case class Addr(street: String, addition: String, number: Int)
 
-implicit val addrCodec: TypeCodec[Addr] = Codec.udtFrom[Addr](session = cqlSession, name = "address")
+implicit val addrCodec: TypeCodec[Addr] = Codec.nonIdenticalUdtCodecOf[Addr](session = cqlSession, name = "address")
 // addrCodec: TypeCodec[Addr] = UtdCodec[Addr]
 ```
 

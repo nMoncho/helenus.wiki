@@ -43,13 +43,13 @@ The integration usage is intended as follows:
   provided, `Row` will be used as query result type.
 - Transform your query into an Observable with `asObservable`. This method
   follows the same principle as `ScalaPreparedStatement`. Use this method
-  as a factory for `Source`s.
+  as a factory for `Observable`s.
 
-We arrive at the same `Source[Person, NotUsed]`. Executing these queries is
+We arrive at the same `Observable[Person]`. Executing these queries is
 performed as usual:
 
 ```scala
-Await.result(helenusObservable.toListL.runToFuture, 5.seconds)
+Await.result(helenusObservable.consumeWith(Consumer.toList).runToFuture, 5.seconds)
 // res4: List[Person] = List(Person(id = 1, name = "John", city = "Rome"))
 ```
 
@@ -79,7 +79,7 @@ We can then query these data as shown above:
 
 ```scala
 Await.result(
-    peopleQuery.asObservable(5).toListL.runToFuture,
+    peopleQuery.asObservable(5).consumeWith(Consumer.toList).runToFuture,
     5.seconds
 )
 // res6: List[Person] = List(Person(id = 5, name = "Lisa", city = "Paris"))

@@ -12,6 +12,17 @@ function post_md {
   pushd ./wiki && for f in *; do mv "$f" "${f%%.*}"; done && popd
 }
 
+function cleanup {
+  for changed in $(git diff --name-only ./*.md); do
+    src=$(echo "$changed" | sed 's|.md||g')
+    git diff --name-only ./wiki | grep "wiki/${src}" &> /dev/null
+
+    if [[ "$?" -ne 0 ]]; then
+      git checkout "$changed"
+    fi
+  done
+}
+
 function print_success {
   cat <<EOF
 
@@ -42,13 +53,15 @@ EOF
 cmd="$1"
 
 if [[ -z "$cmd" ]]; then
-  pre_md && create_docs && post_md && print_success
+  pre_md && create_docs && post_md && cleanup && print_success
 elif [[ "$cmd" == "preprocess" ]]; then
   pre_md
 elif [[ "$cmd" == "postprocess" ]]; then
   post_md
 elif [[ "$cmd" == "generate" ]]; then
   create_docs
+elif [[ "$cmd" == "cleanup" ]]; then
+  cleanup
 else
   print_help
 fi
