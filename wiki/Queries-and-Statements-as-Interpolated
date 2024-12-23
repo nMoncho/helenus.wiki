@@ -63,7 +63,7 @@ val result = resultSet.nextOption()
 ```
 
 After we interpolate at statement, we'll receive a `ScalaBoundStatement`, which
-we cna execute when we see fit.
+we can execute when we see fit.
 
 Interpolated values will be replaced with Named Bind Parameters, making sure the query has
 been sanitized.

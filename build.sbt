@@ -1,6 +1,6 @@
 lazy val dependencies = new {
   object Version {
-    val helenus = "1.7.0"
+    val helenus = "1.8.1"
 
     val scala213 = "2.13.12"
 
@@ -16,13 +16,16 @@ lazy val dependencies = new {
 
     val pekkoConnector = "1.0.1"
     val pekkoTestKit   = "1.0.2"
+
+    val zio = "2.1.13"
   }
 
-  val helenus     = "net.nmoncho" %% "helenus-core" % Version.helenus
-  val helenusAkka = "net.nmoncho" %% "helenus-akka" % Version.helenus
+  val helenus      = "net.nmoncho" %% "helenus-core" % Version.helenus
+  val helenusAkka  = "net.nmoncho" %% "helenus-akka" % Version.helenus
   val helenusPekko = "net.nmoncho" %% "helenus-pekko" % Version.helenus
   val helenusFlink = "net.nmoncho" %% "helenus-flink" % Version.helenus
   val helenusMonix = "net.nmoncho" %% "helenus-monix" % Version.helenus
+  val helenusZio   = "net.nmoncho" %% "helenus-zio" % Version.helenus
 
   // 'core' dependencies
   val cassandraUnit = "org.cassandraunit" % "cassandra-unit"   % Version.cassandraUnit
@@ -45,6 +48,9 @@ lazy val dependencies = new {
   // 'pekko' dependencies
   val pekkoConnector = "org.apache.pekko" %% "pekko-connectors-cassandra" % Version.pekkoConnector
   val pekkoTestKit   = "org.apache.pekko" %% "pekko-testkit"              % Version.pekkoTestKit
+
+  val zio        = "dev.zio" %% "zio"         % Version.zio
+  val zioStreams = "dev.zio" %% "zio-streams" % Version.zio
 }
 
 lazy val basicSettings = Seq(
@@ -96,12 +102,15 @@ lazy val wiki = project
       dependencies.helenusPekko,
       dependencies.helenusFlink,
       dependencies.helenusMonix,
+      dependencies.helenusZio,
       dependencies.flinkCore,
       dependencies.flinkStreamingJava,
       dependencies.flinkConnectorBase,
       dependencies.flinkTestUtils,
       dependencies.monix,
-      dependencies.monixReactive
+      dependencies.monixReactive,
+      dependencies.zio,
+      dependencies.zioStreams
     )
   )
 

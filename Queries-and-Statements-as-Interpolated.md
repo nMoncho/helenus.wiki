@@ -18,19 +18,19 @@ val hotel = "Rotterdam Marriott"
 // hotel: String = "Rotterdam Marriott"
 
 val hotelsByName = cql"SELECT * FROM hotels_cql WHERE name = $hotel"
-// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@3a3b391f
+// hotelsByName: api.cql.WrappedBoundStatement[Row] = net.nmoncho.helenus.api.cql.WrappedBoundStatement@193c6ec2
 
 val resultSet = hotelsByName.execute()
-// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@68c46f0a
+// resultSet: PagingIterable[Row] = com.datastax.oss.driver.internal.core.PagingIterableWrapper@766c1b8d
 
 val result = resultSet.nextOption()
 // result: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@42685710
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@7a1f46da
 // )
 ```
 
 After we interpolate at statement, we'll receive a `ScalaBoundStatement`, which
-we cna execute when we see fit.
+we can execute when we see fit.
 
 Interpolated values will be replaced with Named Bind Parameters, making sure the query has
 been sanitized.
@@ -51,7 +51,7 @@ object Keyspace {
 val hotelsByNameWithConstants =
   cql"SELECT ${Keyspace.country}, ${Keyspace.name} FROM ${Keyspace.table} WHERE ${Keyspace.name} = $hotel".execute().nextOption()
 // hotelsByNameWithConstants: Option[Row] = Some(
-//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@42f11b89
+//   value = com.datastax.oss.driver.internal.core.cql.DefaultRow@8335989
 // )
 ```
 
@@ -65,13 +65,13 @@ We can also define interpolated queries asynchronously with the `cqlAsync` prefi
 
 ```scala
 val asyncBoundStatement = cqlAsync"SELECT * FROM hotels_cql WHERE name = $hotel"
-// asyncBoundStatement: concurrent.Future[api.cql.WrappedBoundStatement[Row]] = Future(Success(net.nmoncho.helenus.api.cql.WrappedBoundStatement@21e13109))
+// asyncBoundStatement: concurrent.Future[api.cql.WrappedBoundStatement[Row]] = Future(Success(net.nmoncho.helenus.api.cql.WrappedBoundStatement@72036c33))
 
 val asyncResult = for {
   query <- asyncBoundStatement
   resultSet <- query.executeAsync()
 } yield resultSet.currPage.nextOption()
-// asyncResult: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@6a96b600)))
+// asyncResult: concurrent.Future[Option[Row]] = Future(Success(Some(com.datastax.oss.driver.internal.core.cql.DefaultRow@6425a18d)))
 ```
 
 

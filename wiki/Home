@@ -105,3 +105,6 @@ For Monix integration, see [Monix](Monix).
 
 ## Pekko
 For Pekko Streams integration, see [Pekko](Pekko).
+
+## ZIO
+For ZIO Streams integration, see [ZIO](ZIO).
