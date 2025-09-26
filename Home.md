@@ -10,7 +10,7 @@ avoid introducing a complex API.
 Include the library into you project definition:
 
 ```scala
-libraryDependencies += "net.nmoncho" %% "helenus-core" % "1.7.0"
+libraryDependencies += "net.nmoncho" %% "helenus-core" % "1.8.3"
 ```
 
 ## Motivation
@@ -85,10 +85,6 @@ Statements can be executed in three ways:
 - Synchronously
 - Asynchronously
 - Reactively (e.g. Akka or Pekko Streams)
-
-### Queries and Statements, as Interpolated Statements
-To learn how to query with Helenus, see [Queries and Statements](Queries-and-Statements-Interpolated).
-And for using the asynchronous API, see [Queries and Statements (Async)](Queries-and-Statements-Interpolated-(Async)).
 
 ## Codecs
 For documentation on [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html),

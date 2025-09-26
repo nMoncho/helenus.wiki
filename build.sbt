@@ -1,23 +1,23 @@
 lazy val dependencies = new {
   object Version {
-    val helenus = "1.8.1"
+    val helenus = "1.8.3"
 
     val scala213 = "2.13.12"
 
     val cassandraUnit = "4.3.1.0"
-    val dseJavaDriver = "4.17.0"
+    val ossJavaDriver = "4.19.0"
 
     val akka    = "2.6.21" // 2.7 changed to business license
     val alpakka = "4.0.0" // 5.x changed to business license
 
-    val flink = "1.18.0"
+    val flink = "1.20.2"
 
     val monix = "3.4.1"
 
-    val pekkoConnector = "1.0.1"
-    val pekkoTestKit   = "1.0.2"
+    val pekkoConnector = "1.2.0"
+    val pekkoTestKit   = "1.2.1"
 
-    val zio = "2.1.13"
+    val zio = "2.1.19"
   }
 
   val helenus      = "net.nmoncho" %% "helenus-core" % Version.helenus
@@ -28,8 +28,8 @@ lazy val dependencies = new {
   val helenusZio   = "net.nmoncho" %% "helenus-zio" % Version.helenus
 
   // 'core' dependencies
-  val cassandraUnit = "org.cassandraunit" % "cassandra-unit"   % Version.cassandraUnit
-  val dseJavaDriver = "com.datastax.oss"  % "java-driver-core" % Version.dseJavaDriver
+  val cassandraUnit = "org.cassandraunit"     % "cassandra-unit"   % Version.cassandraUnit
+  val ossJavaDriver = "org.apache.cassandra"  % "java-driver-core" % Version.ossJavaDriver
 
   // 'akka' dependencies
   val alpakka     = "com.lightbend.akka" %% "akka-stream-alpakka-cassandra" % Version.alpakka
@@ -93,7 +93,7 @@ lazy val wiki = project
     mdocIn := file("wiki"),
     mdocOut := file("."),
     libraryDependencies ++= Seq(
-      dependencies.dseJavaDriver,
+      dependencies.ossJavaDriver,
       dependencies.cassandraUnit,
       dependencies.alpakka,
       dependencies.pekkoConnector,
