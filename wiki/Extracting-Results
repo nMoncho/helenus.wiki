@@ -95,7 +95,7 @@ then use the `as` method like we have seen before:
 ```scala mdoc
 case class Hotel(name: String, country: String, capacity: Int, occupancy: Int)
 
-implicit val hotelRowMapper: RowMapper[Hotel] = RowMapper[Hotel] // Derive RowMapper
+implicit val hotelRowMapper: RowMapper[Hotel] = RowMapper[Hotel]() // Derive RowMapper
 
 val hotelsByName = "SELECT * FROM hotels WHERE name = ?".toCQL.prepare[String].as[Hotel]
 
@@ -104,7 +104,7 @@ hotelsByName
     .nextOption()
 ```
 
-Notice we use `RowMapper[Hotel]` to derive an instance without too much hassle.
+Notice we use `RowMapper[Hotel]()` to derive an instance without too much hassle.
 
 Unlike with Tuples, element type order is not important. With case classes the fields
 are mapped by name.

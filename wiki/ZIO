@@ -136,7 +136,7 @@ import net.nmoncho.helenus.api.RowMapper
 
 case class Hotel(name: String, country: String, capacity: Int, occupancy: Int)
 
-implicit val hotelRowMapper: RowMapper[Hotel] = RowMapper[Hotel] // Derive RowMapper
+implicit val hotelRowMapper: RowMapper[Hotel] = RowMapper[Hotel]() // Derive RowMapper
 
 val mHotelsByName: ZScalaPreparedStatement1[String, Hotel] =
     "SELECT * FROM hotels WHERE name = ?".toZCQL.prepare[String].to[Hotel]

@@ -79,7 +79,7 @@ import net.nmoncho.helenus.akka._
 
 case class Person(id: Int, name: String, city: String)
 
-implicit val rowMapper: RowMapper[Person] = RowMapper[Person]
+implicit val rowMapper: RowMapper[Person] = RowMapper[Person]()
 
 val peopleQuery = "SELECT * FROM akka_people WHERE id = ?".toCQLAsync
         .prepare[Int].as[Person]

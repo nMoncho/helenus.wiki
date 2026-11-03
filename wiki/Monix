@@ -63,7 +63,7 @@ import net.nmoncho.helenus.monix._
 
 case class Person(id: Int, name: String, city: String)
 
-implicit val rowMapper: RowMapper[Person] = RowMapper[Person]
+implicit val rowMapper: RowMapper[Person] = RowMapper[Person]()
 
 val peopleQuery = "SELECT * FROM monix_people WHERE id = ?".toCQL
         .prepare[Int].as[Person]
