@@ -12,6 +12,7 @@ Include the library into you project definition:
 ```scala
 libraryDependencies += "net.nmoncho" %% "helenus-core" % "@VERSION@"
 ```
+Upgrading from v1? See [Migrating to v2](#migrating-to-v2).
 
 ## Motivation
 
@@ -49,19 +50,26 @@ Helenus builds on top of these concepts:
   out of executing the statement.
 - ScalaBoundStatement: When a `ScalaPreparedStatement` is executed it will produce a `ScalaBoundStatement`
   which carries along the output type defined by the original statement
-- RowMapper: A `RowMapper` tells Helenus how to extract desired results out of a [Row](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/cql/Row.html). `RowMapper`s can be defined explicitly, or derived implicitly (See [Extracting Results](Extracting-Results))
+- RowMapper: A `RowMapper` tells Helenus how to extract desired results out of a [Row](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/cql/Row.html). `RowMapper`s can be defined explicitly, or derived implicitly (See [Extracting Results](Extracting-Results)).
+  Deriving a `RowMapper` isn't free, so bind it to an `implicit val` instead of re-deriving it on every row.
+  `RowMapper.of[T]` derives the mapper eagerly, and `RowMapper.cached[T]` also memoizes it process-wide.
 - Adapter: Statements are defined with a sequence of parameters. An `Adapter` tells Helenus how to adapt
   a complex type, such as case class, to the parameters a statement expects.
 - Mapping: A `Mapping` brings both an `Adapter` and a `RowMapper` under the same abstraction. Its goal is
   to make working with case classes easier. `Mapping`s are specially useful when the statement takes more
   than 22 parameters (e.g. inserting a case class that has more than 22 fields)
 - ColumnMapper: By default, implicitly derived `RowMapper`s will map columns to fields one-to-one. A
-  `ColumnMapper` tells Helenus how to convert columns into/from fields in a more controlled fashion.
+  `ColumnMapper` tells Helenus how to convert columns into/from fields in a more controlled fashion. It can
+  also explode a case class into several columns, instead of requiring a single UDT column.
 - ColumnNamingScheme: By default, field names are mapped one-to-one to column names (e.g. for a field named
   `"hotelId"` Helenus will expect a column name `"hotelId"`). With an implicit `ColumnNamingScheme` you can control
   how this mapping is done.
 - Pager: A `Pager` let's you query results in a paginated fashion, providing a consistent behavior regardless
   of how you execute such query. Please read [Pagination](Pagination)
+- StatementOptions: Tune how a statement runs, such as its consistency, page size, timeout, or idempotency.
+  Please read the [Statement Options guide](https://github.com/nMoncho/helenus/blob/main/guide/options.md).
+
+These concepts are available directly from `import net.nmoncho.helenus._`, through short-hand imports and aliases.
 
 With these concepts in mind, let's see how we work with the library.
 
@@ -86,15 +94,62 @@ Statements can be executed in three ways:
 - Asynchronously
 - Reactively (e.g. Akka or Pekko Streams)
 
+### Compile-time CQL validation
+
+Both the `cql"..."` interpolator and `"...".toCQL` (and their `...Async` variants) check the query
+**at compile time**, so a malformed statement fails the build instead of failing at runtime. The check
+targets Cassandra 5.0 CQL.
+
+The check is syntactic only. It runs without a schema, so it can't tell you that a column or table doesn't
+exist, or that a value has the wrong type. The Cassandra server still validates that when the query runs.
+
+An interpolated parameter is bound whenever CQL allows a bind marker in its position. Positions without
+room for a bind marker (e.g. a table name, or `LIMIT`) only accept compile-time constants, which are injected into the query text.
+
+The checker may occasionally reject a valid construct. For those cases you can bypass it with the
+`unsafeCql"..."` and `unsafeCqlAsync"..."` interpolators, or with `"...".toUnsafeCQL` and `toUnsafeCQLAsync`.
+These paths carry a CQL-injection risk, so never splice a runtime value into the query text: pass it as a
+`?` or `:name` bind marker. Prefer `unsafeCql"..."` when you have interpolated values, as it still binds them.
+
+## Tables DSL
+
+The `helenus-tables` module adds a type-safe DSL built around a table described as a case class. The case class
+is the single source of truth, and a mismatch between it and the declared columns fails to compile. Mistakes
+such as an `INSERT` missing part of the primary key, or a query that would need `ALLOW FILTERING` without opting
+in, are also caught at compile time.
+
+The DSL builds `CREATE`, `DROP`, `TRUNCATE`, `SELECT`, `INSERT`, `UPDATE`, `DELETE`, and `BATCH` statements, and
+supports static, computed, and frozen columns, as well as secondary and custom (e.g. SAI) indices. For anything
+it doesn't cover yet, you can drop down to the `cql"..."` interpolator, which works with the same session and
+codecs.
+
+For more information, see the [Tables DSL documentation](https://github.com/nMoncho/helenus#tables-dsl).
+
 ## Codecs
 For documentation on [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html),
 see [Codecs](TypeCodecs).
 
+The in-repo guides are compile-checked against the current version:
+
+- [Codecs](https://github.com/nMoncho/helenus/blob/main/guide/codecs.md)
+- [Enumeration Codecs](https://github.com/nMoncho/helenus/blob/main/guide/enumerations.md)
+- [Enumeratum Codecs](https://github.com/nMoncho/helenus/blob/main/guide/enumeratum.md)
+- [UDTs](https://github.com/nMoncho/helenus/blob/main/guide/udts.md)
+
+## Connecting Securely
+For TLS, mutual TLS, and authentication to Cassandra, see the
+[Connecting Securely guide](https://github.com/nMoncho/helenus/blob/main/guide/security.md).
+
 ## Akka
-For Akka Streams integration, see [Akka](Akka).
+For Akka Streams integration, see [Akka](Akka). The `helenus-akka` module is compiled against Apache-licensed
+Akka 2.6. For newer (BUSL) Akka, use the `helenus-akka-busl` module instead.
 
 ## Flink
-For Flink integration, see [Flink](Flink).
+For Flink 2.x integration, see [Flink](Flink).
+
+## Migrations
+For data migrations using token-range scans, with Pekko, Akka, Monix, ZIO, or Flink as the backend, see
+[Migrations](https://github.com/nMoncho/helenus/blob/main/migrations/README.md).
 
 ## Monix
 For Monix integration, see [Monix](Monix).
@@ -102,5 +157,22 @@ For Monix integration, see [Monix](Monix).
 ## Pekko
 For Pekko Streams integration, see [Pekko](Pekko).
 
+## Spark
+For Apache Spark integration, which complements the
+[spark-cassandra-connector](https://github.com/apache/cassandra-spark-connector), see
+[Spark](https://github.com/nMoncho/helenus/blob/main/spark/README.md).
+
 ## ZIO
 For ZIO Streams integration, see [ZIO](ZIO).
+
+## Migrating to v2
+
+The v2 line introduces a few breaking changes:
+
+- `ClqSessionOps` was renamed to `CqlSessionOps`.
+- `ColumnNamingScheme`'s `map` method was renamed to `apply`, and its variants moved into the companion object.
+- Deprecated UDT codec methods (including `udtOf`) were removed.
+- Bound statements now go through a dedicated `ScalaBoundStatement` abstraction, and renamed-field handling is
+  unified across `RowMapper` and `Mapping`.
+- `RowMapper` now requires method application when no renames are provided (e.g. `RowMapper[A]` is now
+  `RowMapper[A]()`).
