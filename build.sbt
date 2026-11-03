@@ -1,34 +1,36 @@
 lazy val dependencies = new {
   object Version {
-    val helenus = "1.8.3"
+    val helenus = "2.0.0"
 
-    val scala213 = "2.13.12"
+    val scala213 = "2.13.18"
 
-    val cassandraUnit = "4.3.1.0"
-    val ossJavaDriver = "4.19.0"
+    val cassandraUnit = "3.11.19.2"
+    val ossJavaDriver = "4.19.3"
 
-    val akka    = "2.6.21" // 2.7 changed to business license
+    val akka    = "2.6.20" // 2.7 changed to business license
     val alpakka = "4.0.0" // 5.x changed to business license
 
-    val flink = "1.20.2"
+    val flink = "2.3.0"
 
     val monix = "3.4.1"
 
-    val pekkoConnector = "1.2.0"
-    val pekkoTestKit   = "1.2.1"
+    val pekkoConnector = "1.3.0"
+    val pekkoTestKit   = "1.7.1"
 
-    val zio = "2.1.19"
+    val zio               = "2.1.26"
+    val zioStreamsInterop = "2.0.2"
   }
 
-  val helenus      = "net.nmoncho" %% "helenus-core" % Version.helenus
-  val helenusAkka  = "net.nmoncho" %% "helenus-akka" % Version.helenus
-  val helenusPekko = "net.nmoncho" %% "helenus-pekko" % Version.helenus
-  val helenusFlink = "net.nmoncho" %% "helenus-flink" % Version.helenus
-  val helenusMonix = "net.nmoncho" %% "helenus-monix" % Version.helenus
-  val helenusZio   = "net.nmoncho" %% "helenus-zio" % Version.helenus
+  val helenus       = "net.nmoncho" %% "helenus-core" % Version.helenus
+  val helenusAkka   = "net.nmoncho" %% "helenus-akka" % Version.helenus
+  val helenusPekko  = "net.nmoncho" %% "helenus-pekko" % Version.helenus
+  val helenusFlink  = "net.nmoncho" %% "helenus-flink" % Version.helenus
+  val helenusMonix  = "net.nmoncho" %% "helenus-monix" % Version.helenus
+  val helenusTables = "net.nmoncho" %% "helenus-tables" % Version.helenus
+  val helenusZio    = "net.nmoncho" %% "helenus-zio" % Version.helenus
 
   // 'core' dependencies
-  val cassandraUnit = "org.cassandraunit"     % "cassandra-unit"   % Version.cassandraUnit
+  val cassandraUnit = "net.nmoncho"           % "cassandra-unit"   % Version.cassandraUnit
   val ossJavaDriver = "org.apache.cassandra"  % "java-driver-core" % Version.ossJavaDriver
 
   // 'akka' dependencies
@@ -49,8 +51,9 @@ lazy val dependencies = new {
   val pekkoConnector = "org.apache.pekko" %% "pekko-connectors-cassandra" % Version.pekkoConnector
   val pekkoTestKit   = "org.apache.pekko" %% "pekko-testkit"              % Version.pekkoTestKit
 
-  val zio        = "dev.zio" %% "zio"         % Version.zio
-  val zioStreams = "dev.zio" %% "zio-streams" % Version.zio
+  val zio               = "dev.zio" %% "zio"                         % Version.zio
+  val zioStreams        = "dev.zio" %% "zio-streams"                 % Version.zio
+  val zioStreamsInterop = "dev.zio" %% "zio-interop-reactivestreams" % Version.zioStreamsInterop
 }
 
 lazy val basicSettings = Seq(
@@ -102,6 +105,7 @@ lazy val wiki = project
       dependencies.helenusPekko,
       dependencies.helenusFlink,
       dependencies.helenusMonix,
+      dependencies.helenusTables,
       dependencies.helenusZio,
       dependencies.flinkCore,
       dependencies.flinkStreamingJava,
@@ -110,7 +114,8 @@ lazy val wiki = project
       dependencies.monix,
       dependencies.monixReactive,
       dependencies.zio,
-      dependencies.zioStreams
+      dependencies.zioStreams,
+      dependencies.zioStreamsInterop
     )
   )
 

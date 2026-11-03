@@ -22,7 +22,7 @@
 package net.nmoncho.helenus.docs
 
 import com.datastax.oss.driver.api.core.CqlSession
-import org.cassandraunit.utils.EmbeddedCassandraServerHelper
+import net.nmoncho.cassandraunit.utils.EmbeddedCassandraServerHelper
 
 object WikiHelper {
 
