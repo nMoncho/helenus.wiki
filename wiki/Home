@@ -160,7 +160,8 @@ The v2 line introduces a few breaking changes:
 
 - `ClqSessionOps` was renamed to `CqlSessionOps`.
 - `ColumnNamingScheme`'s `map` method was renamed to `apply`, and its variants moved into the companion object.
-- Deprecated UDT codec methods (including `udtOf`) were removed.
+- Deprecated UDT codec methods (`udtOf` and `udtFrom`) were removed.
+- `Codec.nonIdenticalUdtCodecOf` was renamed to `Codec.nonIdenticalUdtOf`.
 - Bound statements now go through a dedicated `ScalaBoundStatement` abstraction, and renamed-field handling is
   unified across `RowMapper` and `Mapping`.
 - `RowMapper` now requires method application when no renames are provided (e.g. `RowMapper[A]` is now

@@ -101,12 +101,12 @@ object Room {
 
 ## User Defined Types (UDTs)
 Cassandra [UDTs](https://docs.datastax.com/en/cql-oss/3.3/cql/cql_reference/cqlRefUDType.html)
-can be mapped to _case classes_. By using the `identicalUdtOf` we can derive a `TypeCodec`:
+can be mapped to _case classes_. By using `Codec.of` we can derive a `TypeCodec`:
 
 ```scala mdoc
 case class Address(street: String, number: Int, addition: String)
 
-implicit val addressCodec: TypeCodec[Address] = Codec.identicalUdtOf[Address]()
+implicit val addressCodec: TypeCodec[Address] = Codec.of[Address]()
 ```
 
 This method takes three optional parameters:
@@ -121,9 +121,9 @@ This method takes three optional parameters:
 
 ### UDT Field Order
 
-When using `identicalUdtOf` it's important to respect the same component order
-as the one used in the CQL type. For the previous example, this would
-be a valid definition:
+`Codec.of` maps case class fields to CQL type fields by position, in the same way as
+`Codec.identicalUdtOf`, so it's important to respect the same component order as the
+one used in the CQL type. For the previous example, this would be a valid definition:
 
 ```cql
 CREATE TYPE address(
@@ -132,6 +132,10 @@ CREATE TYPE address(
     addition    TEXT
 );
 ```
+
+UDT fields are encoded sequentially, without their names. If the order doesn't match, a
+statement will fail at runtime when the field types differ, whereas fields of the same type
+will silently be swapped.
 
 If we cannot respect this restriction, we must use:
 
