@@ -23,12 +23,10 @@ import scala.concurrent.duration.DurationInt
 import org.apache.flink.runtime.testutils.MiniClusterResourceConfiguration
 import org.apache.flink.test.util.MiniClusterWithClientResource
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment
-import org.apache.flink.api.java.ExecutionEnvironment
-import org.apache.flink.api.java.operators.DataSource
 import org.apache.flink.api.common.eventtime.WatermarkStrategy
 import org.apache.flink.streaming.api.datastream.DataStream
+import org.apache.flink.streaming.api.datastream.DataStreamSource
 import org.apache.flink.api.common.typeinfo.TypeInformation
-import org.apache.flink.api.java.DataSet
 
 
 val table = "flink_people"
@@ -62,8 +60,17 @@ flinkCluster.before()
 ```
 
 Helenus integrates with [Apache Flink](https://flink.apache.org/) by providing an
-implementation of a [`Source`](https://javadoc.io/static/org.apache.flink/flink-core/1.19.1/org/apache/flink/api/connector/source/Source.html) and [`SinkFunction`](https://javadoc.io/static/org.apache.flink/flink-streaming-java/1.19.1/org/apache/flink/streaming/api/functions/sink/SinkFunction.html) for [`DataStream`](https://javadoc.io/static/org.apache.flink/flink-streaming-java/1.19.1/org/apache/flink/streaming/api/datastream/DataStream.html)s.
-And an implementation of a [`InputFormat`](https://javadoc.io/static/org.apache.flink/flink-core/1.19.1/org/apache/flink/api/common/io/InputFormat.html) and [`OutputFormatBase`](https://javadoc.io/static/org.apache.flink/flink-core/1.19.1/org/apache/flink/api/common/io/OutputFormatBase.html) for [`DataSet`](https://javadoc.io/static/org.apache.flink/flink-java/1.19.1/org/apache/flink/api/java/DataSet.html)s.
+implementation of a
+[`Source`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/api/connector/source/Source.html) and 
+[`Sink`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/api/connector/sink2/Sink.html) for 
+[`DataStream`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/streaming/api/datastream/DataStream.html)s.
+And an implementation of a 
+[`InputFormat`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/api/common/io/InputFormat.html) and 
+[`OutputFormatBase`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/api/common/io/OutputFormatBase.html),
+which can also be used with
+[`DataStream`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/streaming/api/datastream/DataStream.html)s.
+
+This integration targets Flink 2.x. Flink 2.0 removed the `DataSet` API, so everything is now done through a `DataStream`.
 
 Our implementation follows [Flink Cassandra Connector](https://github.com/apache/flink-connector-cassandra) closely, but may change
 in the future.
@@ -92,14 +99,14 @@ found out we could still use Helenus type-safety features was by providing
 While using Helenus, creating a Flink application is done in the same way as other
 Flink application:
 
-- Obtain a [`StreamExecutionEnvironment`](https://javadoc.io/static/org.apache.flink/flink-streaming-java/1.19.1/org/apache/flink/streaming/api/environment/StreamExecutionEnvironment.html), or an [`ExecutionEnvironment`](https://javadoc.io/static/org.apache.flink/flink-java/1.19.1/org/apache/flink/api/java/ExecutionEnvironment.html).
-- If reading from a data source, create a [`DataStream`](https://javadoc.io/static/org.apache.flink/flink-streaming-java/1.19.1/org/apache/flink/streaming/api/datastream/DataStream.html) from a [`Source`](https://javadoc.io/static/org.apache.flink/flink-core/1.19.1/org/apache/flink/api/connector/source/Source.html).
-- If writing to a data source, create a [`SinkFunction`](https://javadoc.io/static/org.apache.flink/flink-streaming-java/1.19.1/org/apache/flink/streaming/api/functions/sink/SinkFunction.html) and add it as a Sink.
+- Obtain a [`StreamExecutionEnvironment`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/streaming/api/environment/StreamExecutionEnvironment.html).
+- If reading from a data source, create a [`DataStream`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/streaming/api/datastream/DataStream.html) from a [`Source`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/api/connector/source/Source.html).
+- If writing to a data source, create a [`Sink`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/api/connector/sink2/Sink.html) and add it to the [`DataStream`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/streaming/api/datastream/DataStream.html).
 - Finally, execute the environment.
 
 ## Reading from Cassandra
 
-For a [`DataStream`](https://javadoc.io/static/org.apache.flink/flink-streaming-java/1.19.1/org/apache/flink/streaming/api/datastream/DataStream.html) we can read from Cassandra by defining a `ScalaPreparedStatement`
+For a [`DataStream`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/streaming/api/datastream/DataStream.html) we can read from Cassandra by defining a `ScalaPreparedStatement`
 and using the `asSource` extension method:
 
 ```scala mdoc:silent
@@ -110,10 +117,13 @@ import net.nmoncho.helenus.flink._
 import net.nmoncho.helenus.flink.source.CassandraSource
 import net.nmoncho.helenus.flink.typeinfo.TypeInformationDerivation._
 
-case class Person(id: Int, name: String, city: String)
+// `Pojo` needs a no-arg constructor to be able to create instances at runtime
+case class Person(id: Int, name: String, city: String) {
+  def this() = this(0, "", "")
+}
 
 // Generic Derivation cannot be used :(
-// implicit val rowMapper: RowMapper[Person] = RowMapper[Person] // this won't work
+// implicit val rowMapper: RowMapper[Person] = RowMapper[Person]() // this won't work
 
 implicit val rowMapper: RowMapper[Person] = new RowMapper[Person] {
   override def apply(row: Row): Person = Person(
@@ -141,15 +151,11 @@ val dataStream: DataStream[Person] = streamEnv.fromSource(
 )
 ```
 
-For a [`DataSet`](https://javadoc.io/static/org.apache.flink/flink-java/1.19.1/org/apache/flink/api/java/DataSet.html) we can write to Cassandra defining a `ScalaPreparedStatement`
-and using the `asInputFormat` extension method:
+We can also read from Cassandra with an [`InputFormat`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/api/common/io/InputFormat.html), by using the `asInputFormat` extension method
+and the `createDataSource` extension method on the `StreamExecutionEnvironment`:
 
-```scala mdoc:silent
-val execEnv = ExecutionEnvironment.getExecutionEnvironment
-
-execEnv.setParallelism(2)
-
-val dataSource: DataSource[Person] = execEnv.createDataSource(
+```scala mdoc:compile-only
+val dataSource: DataStreamSource[Person] = streamEnv.createDataSource(
   peopleQuery.asInputFormat(
     CassandraSource
       .Config()
@@ -160,31 +166,29 @@ val dataSource: DataSource[Person] = execEnv.createDataSource(
 
 ### On `RowMapper`s definition
 
-Due to some serialization issue, we need to define `RowMapper`s manually, like:
+`asSource` needs its `RowMapper` to be serializable, but a derived `RowMapper` isn't: the job
+fails with a `NotSerializableException`. For this reason we need to define `RowMapper`s manually,
+as shown above.
 
-This may change in future releases once we understand where the problem is coming
-from and how can it be solved.
+This may change in future releases once this problem is solved.
 
 ## Writing to Cassandra
 
-For a [`DataStream`](https://javadoc.io/static/org.apache.flink/flink-streaming-java/1.19.1/org/apache/flink/streaming/api/datastream/DataStream.html) we can write to Cassandra by defining a `ScalaPreparedStatement`
+For a [`DataStream`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/streaming/api/datastream/DataStream.html) we can write to Cassandra by defining a `ScalaPreparedStatement`
 and using the `addCassandraSink` extension method on the `DataStream`:
 
 ```scala mdoc:silent
 import net.nmoncho.helenus.flink.sink.CassandraSink
 import org.apache.flink.api.common.functions.MapFunction
 
-implicit val personAdapter: Adapter[Person, (Int, String, String)] = new Adapter[Person, (Int, String, String)] with Serializable {
-  def apply(p: Person): (Int, String, String) =
-    (p.id, p.name, p.city)
-}
-
-val inputDataStream: DataStream[Person] = streamEnv.fromElements(
+val inputDataStream: DataStream[Person] = streamEnv.fromData(
   Person(1, "John", "Rome"),
   Person(2, "Ralph", "New York"),
   Person(3, "Tim", "London")
 )
+```
 
+```scala mdoc:compile-only
 val result: DataStream[(Int, String, String)] =
   inputDataStream.map(new MapFunction[Person, (Int, String, String)] {
     override def map(p: Person): (Int, String, String) =
@@ -200,19 +204,15 @@ result
   )
 ```
 
-For a [`DataSet`](https://javadoc.io/static/org.apache.flink/flink-java/1.19.1/org/apache/flink/api/java/DataSet.html) we can write to Cassandra defining a `ScalaPreparedStatement`
-and using the `addCassandraOutput` extension method on the `DataSet`:
+We can also write to Cassandra with an [`OutputFormatBase`](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/api/common/io/OutputFormatBase.html),
+by using the `addCassandraOutput` extension method on the `DataStream`.
+Both extension methods can take a case class directly, instead of mapping it to a tuple first,
+by providing an `Adapter`:
 
-```scala mdoc:silent
-import net.nmoncho.helenus.flink.sink.CassandraSink
+```scala mdoc:compile-only
+implicit val personAdapter: Adapter[Person, (Int, String, String)] = Adapter[Person]
 
-val inputDataSet: DataSet[Person] = execEnv.fromElements(
-  Person(1, "John", "Rome"),
-  Person(2, "Ralph", "New York"),
-  Person(3, "Tim", "London")
-)
-
-inputDataSet
+inputDataStream
   .addCassandraOutput(
     "INSERT INTO flink_people(id, name, city) VALUES (?, ?, ?)"
       .toCQL(_)
