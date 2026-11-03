@@ -111,20 +111,6 @@ The checker may occasionally reject a valid construct. For those cases you can b
 These paths carry a CQL-injection risk, so never splice a runtime value into the query text: pass it as a
 `?` or `:name` bind marker. Prefer `unsafeCql"..."` when you have interpolated values, as it still binds them.
 
-## Tables DSL
-
-The `helenus-tables` module adds a type-safe DSL built around a table described as a case class. The case class
-is the single source of truth, and a mismatch between it and the declared columns fails to compile. Mistakes
-such as an `INSERT` missing part of the primary key, or a query that would need `ALLOW FILTERING` without opting
-in, are also caught at compile time.
-
-The DSL builds `CREATE`, `DROP`, `TRUNCATE`, `SELECT`, `INSERT`, `UPDATE`, `DELETE`, and `BATCH` statements, and
-supports static, computed, and frozen columns, as well as secondary and custom (e.g. SAI) indices. For anything
-it doesn't cover yet, you can drop down to the `cql"..."` interpolator, which works with the same session and
-codecs.
-
-For more information, see the [Tables DSL documentation](https://github.com/nMoncho/helenus#tables-dsl).
-
 ## Codecs
 For documentation on [TypeCodec](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/type/codec/TypeCodec.html),
 see [Codecs](TypeCodecs).
@@ -161,6 +147,9 @@ For Pekko Streams integration, see [Pekko](Pekko).
 For Apache Spark integration, which complements the
 [spark-cassandra-connector](https://github.com/apache/cassandra-spark-connector), see
 [Spark](https://github.com/nMoncho/helenus/blob/main/spark/README.md).
+
+## Tables
+For the type-safe Tables DSL, see [Tables](Tables).
 
 ## ZIO
 For ZIO Streams integration, see [ZIO](ZIO).

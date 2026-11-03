@@ -1,0 +1,592 @@
+```scala mdoc:invisible
+// ====================================================================================
+//                                      WIKI SETUP
+// ====================================================================================
+
+import com.datastax.oss.driver.api.core.CqlSession
+import net.nmoncho.helenus.docs.WikiHelper
+
+val cqlSession: CqlSession = WikiHelper.cqlSession
+```
+
+Helenus provides a type-safe DSL built around a table described as a case class. The case class is
+the single source of truth: DDL and full-row projections derive every column from its fields.
+A mismatch between the case class and the declared columns will fail to compile.
+
+The DSL also enforces at compile time what CQL enforces at runtime, so mistakes such as an `INSERT`
+without its whole primary key, or a query that would need `ALLOW FILTERING`, are caught before you
+reach the database.
+
+## Installation
+Include the library into you project definition (currently published for Scala 2.13 only):
+
+```scala
+libraryDependencies += "net.nmoncho" %% "helenus-tables" % "@VERSION@"
+```
+
+## Setup
+The DSL is imported from `net.nmoncho.helenus.tables`, alongside the core library. Marking your session
+implicit is the only other thing required:
+
+```scala mdoc:silent
+import java.time.Duration
+import java.util.UUID
+
+import net.nmoncho.helenus._
+import net.nmoncho.helenus.tables._
+
+implicit val session: CqlSession = cqlSession
+```
+
+The full set of public types lives under `net.nmoncho.helenus.api.tables`.
+
+## Defining a Table
+A table is a definition extending `Table`, with the case class it maps to, its keyspace, and its name:
+
+```scala mdoc:silent
+case class User(id: UUID, username: String, age: Int, email: String)
+
+object UsersTable extends Table[User]("helenus_wiki", "tables_users") {
+  // Don't set explicit types on columns to keep full column tagging
+  val id       = column[UUID]("id")
+  val username = column[String]("username")
+  val age      = column[Int]("age")
+  val email    = column[String]("email")
+
+  // Adding a field to `User` without a matching column fails to compile here
+  protected val columns = registerAllColumns(id :: username :: age :: email :: HNil)
+
+  // Type-level key declarations drive the DDL and the compile-time query gates
+  type PK = id.Tag :: HNil
+  type CK = username.Tag :: HNil
+}
+```
+
+Each column name must match a field of the case class, with the type stated as a type argument. An
+ascription such as `val id: Column[UUID]` widens away the column's tag, and breaks the `PK` and `CK`
+declarations.
+
+### Composite Keys, Clustering Order, and Naming
+List several columns in `PK` to get a composite partition key. Clustering columns are ascending by
+default, and can be wrapped with `.Desc` (or `.Asc`). Column names are derived from field names, which you
+can change by overriding `naming` with a [ColumnNamingScheme](Home#concepts):
+
+```scala mdoc:silent
+case class SensorReading(deviceId: UUID, year: Int, ts: Long, reading: Double)
+
+object SensorReadingsTable extends Table[SensorReading]("helenus_wiki", "tables_sensor_readings") {
+  override protected def naming: ColumnNamingScheme = ColumnNamingScheme.SnakeCase
+
+  val deviceId = column[UUID]("deviceId")
+  val year     = column[Int]("year")
+  val ts       = column[Long]("ts")
+  val reading  = column[Double]("reading")
+
+  protected val columns = registerAllColumns(deviceId :: year :: ts :: reading :: HNil)
+
+  type PK = deviceId.Tag :: HNil
+  type CK = year.Tag :: ts.Desc :: HNil
+}
+```
+
+### Frozen Columns
+A frozen collection is mapped with a `Frozen` field, and declared with `frozenColumn`:
+
+```scala mdoc:silent
+import net.nmoncho.helenus.api.tables.Frozen
+
+case class Snapshot(id: UUID, labels: Frozen[Set[String]])
+
+object SnapshotsTable extends Table[Snapshot]("helenus_wiki", "tables_snapshots") {
+  val id     = column[UUID]("id")
+  val labels = frozenColumn[Set[String]]("labels")
+
+  protected val columns = registerAllColumns(id :: labels :: HNil)
+
+  type PK = id.Tag :: HNil
+  type CK = HNil
+}
+```
+
+A frozen collection is a single value, so it only supports whole-value equality. Operations such as
+`contains` don't compile on it.
+
+### Static Columns
+A static column holds a single value, shared by every row of a partition. The table must have at least
+one clustering column, and a static column can't be part of the primary key:
+
+```scala mdoc:silent
+case class Transaction(accountId: UUID, txId: UUID, accountName: String, amount: Double)
+
+object TransactionsTable extends Table[Transaction]("helenus_wiki", "tables_transactions") {
+  override protected def naming: ColumnNamingScheme = ColumnNamingScheme.SnakeCase
+
+  val accountId   = column[UUID]("accountId")
+  val txId        = column[UUID]("txId")
+  val accountName = staticColumn[String]("accountName")
+  val amount      = column[Double]("amount")
+
+  protected val columns = registerAllColumns(accountId :: txId :: accountName :: amount :: HNil)
+
+  type PK = accountId.Tag :: HNil
+  type CK = txId.Tag :: HNil
+}
+```
+
+### Computed Columns
+A computed column is stored in the table, but its value is derived from the case class instead of being
+one of its fields. It isn't registered with `registerAllColumns`, and the `RowMapper` skips it, but it's 
+part of the DDL and of `insertFrom`, and it can be used in keys and predicates:
+
+```scala mdoc:silent
+case class Metric(id: UUID, name: String, value: Double)
+
+object MetricsTable extends Table[Metric]("helenus_wiki", "tables_metrics") {
+  val id    = column[UUID]("id")
+  val name  = column[String]("name")
+  val value = column[Double]("value")
+  val shard = computedColumn("shard")(_.name.length)
+
+  protected val columns = registerAllColumns(id :: name :: value :: HNil)
+
+  type PK = shard.Tag :: id.Tag :: HNil
+  type CK = name.Tag :: HNil
+}
+```
+
+## Creating Tables
+The method `create` derives the `CREATE TABLE` statement from the definition.
+Use `toCQL` to inspect a statement, and `execute` to run it:
+
+```scala mdoc
+UsersTable.create.ifNotExists.toCQL
+
+SensorReadingsTable.create.ifNotExists.toCQL
+
+SnapshotsTable.create.ifNotExists.toCQL
+
+TransactionsTable.create.ifNotExists.toCQL
+
+MetricsTable.create.ifNotExists.toCQL
+```
+
+```scala mdoc:silent
+UsersTable.create.ifNotExists.execute()
+SensorReadingsTable.create.ifNotExists.execute()
+SnapshotsTable.create.ifNotExists.execute()
+TransactionsTable.create.ifNotExists.execute()
+MetricsTable.create.ifNotExists.execute()
+```
+
+### Table Options
+Table options are available through `with*` methods. They are rendered in the `WITH` clause, next to the
+clustering order:
+
+```scala mdoc
+import net.nmoncho.helenus.api.tables.ddl.TableOptions
+
+SensorReadingsTable.create
+  .withComment("Readings per device")
+  .withGcGraceSeconds(Duration.ofDays(1))
+  .withCompaction(TableOptions.CompactionStrategy.LeveledCompactionStrategy())
+  .toCQL
+```
+
+Use `withOption` for an option without a dedicated method. Its value is rendered verbatim, so never build 
+it from untrusted input.
+
+### Dropping and Truncating Tables
+
+```scala mdoc
+UsersTable.truncate.toCQL
+
+UsersTable.drop.ifExists.toCQL
+```
+
+## Indices
+Wrap a column with `index` to declare a secondary index on it. This does two things: it registers the
+statements returned by `createIndexes`, and it lets queries use that column without `allowFiltering`:
+
+```scala mdoc:silent
+case class Article(id: UUID, title: String, tags: Set[String], categories: Set[String])
+
+object ArticlesTable extends Table[Article]("helenus_wiki", "tables_articles") {
+  val id         = column[UUID]("id")
+  val title      = column[String]("title")
+  val tags       = index(column[Set[String]]("tags"))
+  val categories = column[Set[String]]("categories")
+
+  protected val columns = registerAllColumns(id :: title :: tags :: categories :: HNil)
+
+  type PK = id.Tag :: HNil
+  type CK = HNil
+}
+```
+
+The method `create` doesn't create the indices, so they need to be created after the table:
+
+```scala mdoc
+ArticlesTable.createIndexes.map(_.ifNotExists.toCQL)
+```
+
+```scala mdoc:silent
+ArticlesTable.create.ifNotExists.execute()
+ArticlesTable.createIndexes.foreach(index => session.execute(index.ifNotExists.toCQL))
+
+val articleId = UUID.fromString("7f0c1a52-3b1e-4c8a-9d57-2f6b8e1c4a90")
+
+ArticlesTable
+  .insertFrom(Article(articleId, "Type-safe CQL", Set("scala"), Set("backend")))
+  .execute()
+```
+
+With the index in place, `contains` on `tags` runs as is, whereas `contains` on `categories` has to opt in
+to filtering:
+
+```scala mdoc
+ArticlesTable.select()
+  .where(ArticlesTable.tags.contains("scala"))
+  .execute()
+  .nextOption()
+
+ArticlesTable.select()
+  .where(ArticlesTable.categories.contains("backend"))
+  .allowFiltering
+  .execute()
+  .nextOption()
+```
+
+Cassandra allows at most one index-driven restriction without `ALLOW FILTERING`, even alongside a full 
+primary key. The DSL doesn't model this limit, so a query combining two of them compiles, but the server 
+rejects it unless you use `allowFiltering`.
+
+### Map Indices
+`index` on a map column registers three indices: one on its values (for `contains`), one on its keys (for
+`containsKey`), and one on its entries (for `entry`). To only create some of them, compose `indexValues`,
+`indexKeys`, and `indexEntries`. An operation without a matching index still needs `allowFiltering`:
+
+```scala mdoc:silent
+case class Profile(id: UUID, attributes: Map[String, String], settings: Map[String, String])
+
+object ProfilesTable extends Table[Profile]("helenus_wiki", "tables_profiles") {
+  val id         = column[UUID]("id")
+  val attributes = index(column[Map[String, String]]("attributes"))
+  val settings   = indexKeys(indexValues(column[Map[String, String]]("settings")))
+
+  protected val columns = registerAllColumns(id :: attributes :: settings :: HNil)
+
+  type PK = id.Tag :: HNil
+  type CK = HNil
+}
+```
+
+```scala mdoc
+ProfilesTable.createIndexes.map(_.toCQL)
+
+ProfilesTable.select().where(ProfilesTable.attributes.entry("color", "red")).toCQL
+
+ProfilesTable.select().where(ProfilesTable.settings.containsKey("locale")).toCQL
+```
+
+### Index Names and Custom Indices
+Index names are derived from the table and column names, and can be set with `name`. Use `kind` for a 
+custom index, such as Storage-Attached Indexing (SAI). `SAI.openSource` is the class for Apache Cassandra 
+5.0+, and `SAI.dse` the one for DataStax Enterprise 6.8+:
+
+```scala mdoc:silent
+import net.nmoncho.helenus.api.tables.ddl.IndexKind
+import net.nmoncho.helenus.api.tables.ddl.SAI
+
+case class Author(id: UUID, handle: String, bio: String)
+
+object AuthorsTable extends Table[Author]("helenus_wiki", "tables_authors") {
+  val id     = column[UUID]("id")
+  val handle = index(column[String]("handle"), name = Some("authors_by_handle"))
+  val bio    = index(
+    column[String]("bio"),
+    kind = IndexKind.Custom(SAI.openSource, Map("case_sensitive" -> "false"))
+  )
+
+  protected val columns = registerAllColumns(id :: handle :: bio :: HNil)
+
+  type PK = id.Tag :: HNil
+  type CK = HNil
+}
+```
+
+```scala mdoc
+AuthorsTable.createIndexes.map(_.toCQL)
+```
+
+## Inserting Data
+An `INSERT` is built by assigning columns with `:=`. The whole primary key must be set:
+
+```scala mdoc:silent
+val userId = UUID.fromString("b995a896-4ad8-471a-9b05-4fb6fbc6fdd6")
+
+UsersTable.insert
+  .value(UsersTable.id := userId)
+  .value(UsersTable.username := "alice")
+  .value(UsersTable.age := 30)
+  .execute()
+```
+
+```scala
+// Doesn't compile: the `username` clustering column is missing
+UsersTable.insert
+  .value(UsersTable.id := userId)
+  .value(UsersTable.age := 30)
+  .execute()
+```
+
+The method `insertFrom` inserts a whole entity at once, including any computed column:
+
+```scala mdoc:silent
+UsersTable.insertFrom(User(userId, "bob", 25, "bob@example.com")).execute()
+
+MetricsTable.insertFrom(Metric(userId, "cpu", 0.75)).execute()
+```
+
+An insert also supports `ifNotExists`, `usingTTL`, and `usingTimestamp`:
+
+```scala mdoc
+UsersTable.insertFrom(User(userId, "carol", 40, "carol@example.com"))
+  .ifNotExists
+  .usingTTL(Duration.ofHours(1))
+  .toCQL
+```
+
+## Querying Data
+`select()` retrieves the whole row, using the case class as output. Predicates are given in a single 
+`where` call, combined with `and`, in any order. Results are returned as a `PagingIterable`:
+
+```scala mdoc
+UsersTable.select()
+  .where(UsersTable.username === "alice" and UsersTable.id === userId)
+  .execute()
+  .nextOption()
+```
+
+To retrieve only some columns, name them on `select`. A single column is returned as its type, and several
+columns as a tuple:
+
+```scala mdoc
+UsersTable.select(UsersTable.age)
+  .where(UsersTable.id === userId and UsersTable.username === "alice")
+  .execute()
+  .nextOption()
+
+UsersTable.select(UsersTable.username, UsersTable.age)
+  .where(UsersTable.id === userId and UsersTable.username === "alice")
+  .execute()
+  .nextOption()
+```
+
+### Predicates
+The available predicates are `===`, `>`, `>=`, `<`, `<=`, `!==`, `in`, `contains`, `containsKey`, and 
+`entry`. Ranges and `in` are only allowed where CQL permits them, following the clustering-column prefix 
+rules:
+
+```scala mdoc
+val deviceId = UUID.fromString("0a4d8f3e-6c21-4e7b-8b1a-5d9e3f7c2a10")
+
+SensorReadingsTable.select()
+  .where(
+    SensorReadingsTable.deviceId === deviceId and
+      SensorReadingsTable.year === 2026 and
+      SensorReadingsTable.ts > 100L and
+      SensorReadingsTable.ts <= 200L
+  )
+  .toCQL
+
+UsersTable.select()
+  .where(UsersTable.id === userId and UsersTable.username.in(Seq("alice", "bob")))
+  .toCQL
+```
+
+Skipping a clustering column doesn't compile:
+
+```scala
+// Doesn't compile: the `year` clustering column is skipped
+SensorReadingsTable.select()
+  .where(SensorReadingsTable.deviceId === deviceId and SensorReadingsTable.ts > 100L)
+  .execute()
+```
+
+### Ordering and Limiting
+
+```scala mdoc
+SensorReadingsTable.select()
+  .where(SensorReadingsTable.deviceId === deviceId)
+  .orderBy(SensorReadingsTable.year.asc, SensorReadingsTable.ts.desc)
+  .limit(10)
+  .toCQL
+```
+
+### Filtering
+A query restricting a non-key column, without a suitable index, doesn't compile:
+
+```scala
+// Doesn't compile: `age` isn't part of the primary key
+UsersTable.select().where(UsersTable.age > 25).execute()
+```
+
+Use `allowFiltering` to opt in explicitly. It has to be the last call before executing the query:
+
+```scala mdoc
+UsersTable.select(UsersTable.username)
+  .where(UsersTable.age > 25)
+  .limit(10)
+  .allowFiltering
+  .toCQL
+```
+
+## Updating Data
+An `UPDATE` requires at least one assignment, and its whole primary key to be restricted.
+It also supports `ifExists`, `usingTTL`, and `usingTimestamp`:
+
+```scala mdoc:silent
+UsersTable.update
+  .set(UsersTable.age := 31)
+  .set(UsersTable.email := "alice@example.com")
+  .where(UsersTable.id === userId and UsersTable.username === "alice")
+  .execute()
+```
+
+```scala mdoc
+UsersTable.update
+  .usingTTL(Duration.ofHours(2))
+  .set(UsersTable.age := 32)
+  .where(UsersTable.id === userId and UsersTable.username === "alice")
+  .ifExists
+  .toCQL
+```
+
+## Deleting Data
+A `DELETE` can remove a row, a whole partition, or a clustering range.
+It also supports `ifExists` and `usingTimestamp`, but not `in`:
+
+```scala mdoc
+UsersTable.delete
+  .where(UsersTable.id === userId and UsersTable.username === "bob")
+  .toCQL
+
+UsersTable.delete
+  .where(UsersTable.id === userId)
+  .toCQL
+
+SensorReadingsTable.delete
+  .where(
+    SensorReadingsTable.deviceId === deviceId and
+      SensorReadingsTable.year === 2026 and
+      SensorReadingsTable.ts > 100L
+  )
+  .toCQL
+```
+
+Use `column` to remove only some columns, which requires the whole primary key:
+
+```scala mdoc
+UsersTable.delete
+  .column(UsersTable.email)
+  .where(UsersTable.id === userId and UsersTable.username === "alice")
+  .toCQL
+```
+
+## Batches
+`Batch` groups `INSERT`, `UPDATE`, and `DELETE` statements, which can span several tables. Batches are logged
+by default. Use `Batch.unlogged` or `Batch.counter` for the other types, and `usingTimestamp` to set a timestamp:
+
+```scala mdoc:silent
+Batch(
+  UsersTable.insert
+    .value(UsersTable.id := userId)
+    .value(UsersTable.username := "dave")
+    .value(UsersTable.age := 22)
+).and(
+  UsersTable.update
+    .set(UsersTable.age := 33)
+    .where(UsersTable.id === userId and UsersTable.username === "alice")
+).execute()
+```
+
+## Prepared Statements
+Passing the `?` bind marker instead of a value leaves a hole in the statement. Such a statement can't be run with
+`execute`, and has to be prepared with `prepare` (or `prepareAsync`) instead. The result is a
+[ScalaPreparedStatement](Queries-and-Statements-as-Functions) taking one argument per marker, in the order they
+were written, so it can be used in the same way as any other statement in Helenus:
+
+```scala mdoc
+val byId = UsersTable.select()
+  .where(UsersTable.id === ? and UsersTable.username === ?)
+  .prepare
+
+byId.execute(userId, "alice").nextOption()
+```
+
+```scala mdoc:silent
+val insertUser = UsersTable.insert
+  .value(UsersTable.id := ?)
+  .value(UsersTable.username := ?)
+  .value(UsersTable.age := ?)
+  .prepare
+
+insertUser.execute(userId, "erin", 27)
+```
+
+Literal values and markers can be mixed. A prepared `Batch` produces a function returning a `BatchStatement`, with
+its parameters collected across its statements in writing order:
+
+```scala mdoc:silent
+val insertAndUpdate = Batch(
+  UsersTable.insert
+    .value(UsersTable.id := userId)
+    .value(UsersTable.username := ?)
+    .value(UsersTable.age := 30)
+).and(
+  SensorReadingsTable.update
+    .set(SensorReadingsTable.reading := 1.0)
+    .where(
+      SensorReadingsTable.deviceId === deviceId and
+        SensorReadingsTable.year === ? and
+        SensorReadingsTable.ts === 100L
+    )
+).prepare
+
+session.execute(insertAndUpdate("frank", 2026))
+```
+
+## Async Execution
+Every statement can also be run with `executeAsync`, which returns a `Future`. An implicit 
+`ExecutionContext` is required:
+
+```scala mdoc:silent
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.Future
+
+val asyncInsert: Future[_] = UsersTable
+  .insertFrom(User(userId, "grace", 52, "grace@example.com"))
+  .executeAsync()
+
+val asyncSelect = UsersTable.select()
+  .where(UsersTable.id === userId and UsersTable.username === "alice")
+  .executeAsync()
+```
+
+## Inspecting Statements
+`toCQL` renders a statement with its values inlined as literals. It's meant for inspection, logging, and 
+debugging, not for execution, as the escaping of those literals is only as correct as each `TypeCodec`. 
+To run a statement use `execute`, `executeAsync`, or `prepare`, which bind values through their codecs.
+
+## Scope
+The following are not implemented yet:
+
+- **Collection element operations**: `set(col := value)` replaces the whole column, so there are no element-level
+  updates such as appending to a list, adding to or removing from a set or map, or setting a single map entry.
+- **Counters**: There is no counter-increment assignment (e.g. `col = col + 1`).
+- **LWT column conditions**: Conditional writes are limited to `IF EXISTS` and `IF NOT EXISTS`, so per-column
+  conditions (e.g. `IF col = value`) aren't supported.
+
+Until a construct lands in the DSL, you can drop down to the
+[`cql"..."` interpolator](Queries-and-Statements-as-Interpolated), which works with the same session and 
+codecs.
