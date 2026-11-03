@@ -135,17 +135,17 @@ CREATE TYPE address(
 
 If we cannot respect this restriction, we must use:
 
-- `nonIdenticalUdtCodecOf`: This method requires a to a [`CqlSession`](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html)
+- `nonIdenticalUdtOf`: This method requires a [`CqlSession`](https://docs.datastax.com/en/drivers/java/latest/com/datastax/oss/driver/api/core/CqlSession.html)
   to find how fields should be mapped.
 - `udtFromFields`: This method allows us to define the order
   of the CQL type without requiring a `CqlSession`.
 
-#### `nonIdenticalUdtCodecOf`
+#### `nonIdenticalUdtOf`
 
 ```scala mdoc
 case class Addr(street: String, addition: String, number: Int)
 
-implicit val addrCodec: TypeCodec[Addr] = Codec.nonIdenticalUdtCodecOf[Addr](session = cqlSession, name = "address")
+implicit val addrCodec: TypeCodec[Addr] = Codec.nonIdenticalUdtOf[Addr](session = cqlSession, name = "address")
 ```
 
 This method takes two optional parameters:
